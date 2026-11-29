@@ -9,6 +9,7 @@ var SOC={facebook:'<svg class="soc" viewBox="0 0 24 24" aria-hidden="true"><path
 var S={},PRODUCTS=[],LAST=null,SHP=null,self2=null,GAL=null;
 function img(file,alt,extra){var d=CL.dims[file]||[];return '<img src="'+A(file)+'" alt="'+e(alt||'')+'"'+(d[0]?' width="'+d[0]+'" height="'+d[1]+'"':'')+(extra||'')+'>'}
 var NAV=[['الرئيسية','home'],['العدسات','lenses'],['المحاليل والتعقيم','care'],['الإكسسوارات','accessories'],['اعثري على عدستك','quiz'],['تتبعي طلبك','tracking'],['العروض','offers'],['جرّبي اللون','tryon']];
+CL.TINT={gray:['#eceff2','#8d99a6'],blue:['#e6f0fb','#5b8fd0'],brown:['#f3eae2','#8a6a55'],green:['#e7f4ea','#5aa36e'],hazel:['#f1ecd9','#a08a4e'],honey:['#f9edd3','#d3a24a'],lilac:['#f0e8fa','#9b7cc9'],cocoa:['#efe3dc','#7b5648']};
 CL.ui={
  img:img,
  init:function(s,p){S=s||{};PRODUCTS=p||[];
@@ -31,7 +32,9 @@ CL.ui={
  card:function(p){
   var d=CL.dims[p.image]||[],disc=p.oldPrice&&p.price&&p.oldPrice>p.price?Math.round((1-p.price/p.oldPrice)*100):0,href=U.product(p);
   var out=p.state==='out',chip='',tl=p.category==='lenses'?CL.typeLabel(p):'';
-  return '<article class="card"><button class="wish'+(CL.wish.has(p.id)?' selected':'')+'" data-wish="'+p.id+'" aria-label="المفضلة" aria-pressed="'+CL.wish.has(p.id)+'">'+I('heart')+'</button><button type="button" class="qvbtn" data-qv="'+p.id+'" aria-label="نظرة سريعة">'+I('eye')+'</button><a class="photo" href="'+href+'">'+img(p.image,p.name,' loading="lazy" decoding="async"')+(disc?'<span class="tag discount"><bdi dir="ltr">-'+disc+'%</bdi></span>':'')+chip+'</a><div class="card-info"><span class="brand">'+e(p.brand)+'</span>'+(tl?'<small class="ttag">'+tl+'</small>':'')+'<a href="'+href+'"><h3>'+e(p.name)+'</h3></a><div class="price">'+CL.money(p.price)+'</div>'+(p.oldPrice?'<del class="old">السعر القديم: '+CL.money(p.oldPrice)+'</del>':'')+'<span class="stock '+(p.state==='in'?'':e(p.state))+'">'+(CL.state[p.state]||'')+'</span>'+(out?'<a class="btn" href="'+href+'">شوفي التفاصيل</a>':'<button type="button" class="btn" data-add="'+p.id+'">أضيفي للسلة</button>')+(p.state==='pre'?'<small>'+(S.leadDays?'تُجهّز خلال '+e(S.leadDays)+' أيام':'تُجهّز بالطلب')+'</small>':'')+'</div></article>';
+  var tn=p.category==='lenses'&&CL.TINT[p.color],sibs=p.category==='lenses'&&p.pid!=null?PRODUCTS.filter(function(x){return x.pid===p.pid&&x.id!==p.id&&CL.TINT[x.color]}).slice(0,5):[];
+  var dots=sibs.length?'<span class="cdots" aria-label="ألوان تانية متاحة">'+sibs.map(function(x){return '<a href="'+U.product(x)+'" title="'+e(x.name)+'" aria-label="'+e(x.name)+'" style="background:'+CL.TINT[x.color][1]+'"></a>'}).join('')+'</span>':'';
+  return '<article class="card'+(tn?' tc':'')+'"'+(tn?' style="--ct:'+tn[0]+';--ctd:'+tn[1]+'"':'')+'><button class="wish'+(CL.wish.has(p.id)?' selected':'')+'" data-wish="'+p.id+'" aria-label="المفضلة" aria-pressed="'+CL.wish.has(p.id)+'">'+I('heart')+'</button><button type="button" class="qvbtn" data-qv="'+p.id+'" aria-label="نظرة سريعة">'+I('eye')+'</button><a class="photo" href="'+href+'">'+img(p.image,p.name,' loading="lazy" decoding="async"')+(disc?'<span class="tag discount"><bdi dir="ltr">-'+disc+'%</bdi></span>':'')+chip+'</a><div class="card-info"><span class="brand">'+e(p.brand)+'</span>'+(tl?'<small class="ttag">'+tl+'</small>':'')+'<a href="'+href+'"><h3>'+e(p.name)+'</h3></a><div class="price">'+CL.money(p.price)+'</div>'+dots+(p.oldPrice?'<del class="old">السعر القديم: '+CL.money(p.oldPrice)+'</del>':'')+'<span class="stock '+(p.state==='in'?'':e(p.state))+'">'+(CL.state[p.state]||'')+'</span>'+(out?'<a class="btn" href="'+href+'">شوفي التفاصيل</a>':'<button type="button" class="btn" data-add="'+p.id+'">أضيفي للسلة</button>')+(p.state==='pre'?'<small>'+(S.leadDays?'تُجهّز خلال '+e(S.leadDays)+' أيام':'تُجهّز بالطلب')+'</small>':'')+'</div></article>';
  },
  sheet:function(p,full){
   LAST=document.activeElement;
@@ -66,12 +69,18 @@ CL.ui={
  closeSheet:function(){var s=document.querySelector('[data-sheet]');if(!s)return;s.remove();document.documentElement.classList.remove('lock');if(LAST&&LAST.focus)LAST.focus()},
  bind:function(){
   var dr=document.querySelector('.drawer'),self=this;
+  (function(){
+   if(window.__rv||!('IntersectionObserver' in window)||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;window.__rv=1;
+   var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){var c=x.target;c.style.transitionDelay=(c.__i%4*70)+'ms';c.classList.add('in');io.unobserve(c)}})},{threshold:.08,rootMargin:'0px 0px -4% 0px'});
+   function scan(){var n=0;[].forEach.call(document.querySelectorAll('.card:not(.rv)'),function(c){c.classList.add('rv');c.__i=n++;io.observe(c)})}
+   scan();var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(scan,30)}).observe(document.body,{childList:true,subtree:true});
+  })();
   function byId(id){return PRODUCTS.filter(function(x){return x.id===+id})[0]}
   document.addEventListener('click',function(ev){
    var t=ev.target,m=t.closest('[data-menu]');if(m&&dr){dr.hidden=!dr.hidden;var dn=dr.querySelector('nav');if(dn)dn.classList.remove('sub');return}
    var sb=t.closest('[data-sub]');if(sb&&dr){dr.querySelector('nav').classList.toggle('sub',sb.dataset.sub==='1');return}
    if(dr&&!dr.hidden&&t===dr){dr.hidden=true;return}
-   var w=t.closest('[data-wish]');if(w){var on=CL.wish.toggle(+w.dataset.wish);w.classList.toggle('selected',on);w.setAttribute('aria-pressed',on);CL.toast(on?'اتضافت للمفضلة':'اتشالت من المفضلة');return}
+   var w=t.closest('[data-wish]');if(w){var on=CL.wish.toggle(+w.dataset.wish);w.classList.remove('pop');void w.offsetWidth;w.classList.add('pop');w.classList.toggle('selected',on);w.setAttribute('aria-pressed',on);CL.toast(on?'اتضافت للمفضلة':'اتشالت من المفضلة');return}
    var a=t.closest('[data-add]');if(a){var p=byId(a.dataset.add);if(!p)return;if(p.powerType==='both'){self.sheet(p)}else{CL.cart.add({id:p.id,slug:p.slug,plano:true,q:1});CL.toast('اتضافت للسلة')}return}
    var as=t.closest('[data-asst]');if(as){var go=function(){CL.assistant.open()};if(CL.assistant)go();else{var sc=document.createElement('script');sc.src=CL.config.base+'js/assistant.js?v=26';sc.onload=go;document.head.appendChild(sc)}return}
    var qv=t.closest('[data-qv]');if(qv){if(ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.button)return;var qp=byId(qv.dataset.qv);if(qp){ev.preventDefault();self.sheet(qp,true)}return}

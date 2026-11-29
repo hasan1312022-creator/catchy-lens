@@ -61,7 +61,7 @@ function buy(){
  }else if(lens){h+='<p class="note">'+(P.brandType==='both'?'اللون ده متاح بلانو (بدون قوة نظر) فقط حاليًا.':'العدسة دي بلانو فقط (بدون قوة نظر).')+'</p>'}
  h+='<div class="qty"><span>الكمية</span><div dir="ltr"><button type="button" data-q="-1" aria-label="أقل">−</button><output id="qty">1</output><button type="button" data-q="1" aria-label="أكتر">+</button></div></div>'
   +(lens&&P.powerType==='both'?'<p class="note" id="pcur"></p>':'')+'<p class="err" id="perr" role="alert" hidden></p>'
-  +'<button type="button" class="btn buybtn" id="addmain" data-pdp-add'+(out?' disabled':'')+'>'+(out?'نفد المخزون':'أضيفي للسلة')+'</button></div>';
+  +'<button type="button" class="btn buybtn" id="addmain" data-pdp-add'+(out?' disabled':'')+'>'+(out?'نفد المخزون':'أضيفي للسلة')+'</button>'+'<a class="btn alt sharewa" target="_blank" rel="noopener" data-share href="https://wa.me/?text='+encodeURIComponent(P.brand+' — '+P.name+' من Catchy Lens\n'+location.href.split('#')[0])+'">'+I('chat')+' شاركي على واتساب</a></div>';
  return h;
 }
 function details(){
