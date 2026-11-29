@@ -290,3 +290,7 @@ html.lock{overflow:hidden}
 .lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;background:#ffffff1f;color:#fff;display:grid;place-items:center}
 .lb-l{left:10px}.lb-r{right:10px}
 @media(max-width:800px){.lb-nav{width:40px;height:40px}}
+
+/* v2.3 film: inline autoplay video */
+.film-v{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#f1e4ee;border-radius:20px}
+@media(min-width:900px){.film-v{aspect-ratio:2.4}}
