@@ -312,3 +312,17 @@ body.tinted .gal-main{background:linear-gradient(160deg,var(--tint),#fff 130%);b
 body.tinted .thumb.on{border-color:var(--tint-d)}
 body.tinted .stickybar{border-top:3px solid var(--tint-d)}
 @media(prefers-reduced-motion:reduce){body{transition:none}}
+
+/* v2.3 catalog cards: tint, colour dots, reveal, heart pop, whatsapp share */
+.card.tc{background:var(--ct);border-color:transparent}
+.card.tc .photo{box-shadow:0 12px 26px -18px var(--ctd)}
+.cdots{display:flex;gap:6px;margin:6px 0 2px}
+.cdots a{width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0003;display:block;position:relative}
+.cdots a::after{content:'';position:absolute;inset:-9px}
+.card.rv{opacity:0;transform:translateY(16px);transition:opacity .55s ease,transform .55s ease}
+.card.rv.in{opacity:1;transform:none}
+@keyframes heartpop{0%{transform:scale(1)}30%{transform:scale(1.35)}60%{transform:scale(.92)}100%{transform:scale(1)}}
+.wish.pop{animation:heartpop .45s ease}
+.sharewa{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;width:100%}
+.sharewa .ico{width:20px;height:20px;fill:currentColor}
+@media(prefers-reduced-motion:reduce){.card.rv{opacity:1;transform:none;transition:none}.wish.pop{animation:none}}
