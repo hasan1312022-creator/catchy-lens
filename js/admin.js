@@ -196,8 +196,9 @@ var URL_=window.URL;
 function ipick(k,v,label){return '<div class="hi"><span>'+esc(label)+'</span>'+(v?'<img src="'+esc(v)+'" alt="" style="height:54px;border-radius:8px;display:block;margin:4px 0">':'<small style="color:#8a7280">الصورة الحالية (الافتراضية)</small>')+'<input type="file" accept="image/*" data-up="'+k+'">'+(v?' <button type="button" class="btn sm alt" data-clr="'+k+'">شيلي</button>':'')+'</div>'}
 function homeView(){
  var m=document.getElementById('m'),H=JSON.parse(JSON.stringify(S.settings.home||{}));
- H.slides=H.slides||[];H.show=H.show||{};H.film=H.film||{};H.moments=H.moments||[];H.brandImg=H.brandImg||{};
- var BN=[];S.products.forEach(function(p){if(p.brand&&BN.indexOf(p.brand)<0)BN.push(p.brand)});BN.sort();
+ H.slides=H.slides||[];H.show=H.show||{};H.film=H.film||{};H.moments=H.moments||[];H.brandImg=H.brandImg||{};H.brandLogo=H.brandLogo||{};H.brandTag=H.brandTag||{};H.brandHide=H.brandHide||{};H.brandOrder=H.brandOrder||[];
+ var BN=[];S.products.forEach(function(p){if(p.category==='lenses'&&p.brand&&BN.indexOf(p.brand)<0)BN.push(p.brand)});BN.sort();
+ function ORDER(){var o=H.brandOrder.filter(function(n){return BN.indexOf(n)>-1});BN.forEach(function(n){if(o.indexOf(n)<0)o.push(n)});return o}
  HB.forEach(function(b){H[b[0]]=H[b[0]]||{}});
  function paint(){
   var h='<h2>الصفحة الرئيسية</h2><p class="hint" style="max-width:760px;color:#6a5662">لو سبتي السلايدر فاضي هيظهر الافتراضي. مقاسات مقترحة: صورة الكمبيوتر 2400×1000، صورة الموبايل 1080×1350، البانرات 1600×600.</p><div style="display:grid;gap:16px;max-width:820px">';
@@ -205,12 +206,12 @@ function homeView(){
   HB.forEach(function(b){var x=H[b[0]];h+='<div class="card" style="display:grid;gap:8px"><h3>'+b[1]+'</h3><label><input type="checkbox" data-bn="'+b[0]+'.on"'+(x.on!==false?' checked':'')+'> ظاهر</label><label>العنوان<input data-bn="'+b[0]+'.title" value="'+esc(x.title||'')+'" placeholder="سيبيه فاضي للافتراضي"></label><label>نص الزرار<input data-bn="'+b[0]+'.cta" value="'+esc(x.cta||'')+'"></label><label>الزرار يودّي لـ'+lsel('bn.'+b[0]+'.href',x.href||'')+'</label>'+ipick('bn.'+b[0]+'.desktop',x.desktop,'صورة الكمبيوتر')+ipick('bn.'+b[0]+'.mobile',x.mobile,'صورة الموبايل (اختياري)')+'</div>'});
   h+='<div class="card" style="display:grid;gap:8px"><h3>فيديو البراند</h3><div class="hi"><span>الفيديو (بيشتغل لوحده في الرئيسية — من 6 لـ 10 ثواني، MP4، أقل من 10 ميجا) — من غير فيديو = القسم مخفي</span>'+(H.film.video?'<video src="'+esc(H.film.video)+'" muted loop playsinline controls style="height:110px;border-radius:8px;display:block;margin:4px 0"></video>':'')+'<input type="file" accept="video/*,.mp4,.webm,.m4v,.mov" data-vup="1">'+(H.film.video?' <button type="button" class="btn sm alt" data-vclr="1">شيلي الفيديو</button>':'')+'</div>'+ipick('fm.cover',H.film.cover,'صورة الغلاف (بتظهر لحد ما الفيديو يحمّل)')+'</div>';
   h+='<div class="card" style="display:grid;gap:8px"><h3>Catchy Moments (حد أقصى 6)</h3>'+H.moments.map(function(x,i){return '<div style="border:1px solid #e6d9e0;border-radius:12px;padding:10px">'+ipick('mo.'+i+'.image',x.image,'صورة '+(i+1))+'<label>الرابط<input dir="ltr" data-mo="'+i+'.url" value="'+esc(x.url||'')+'"></label><button type="button" class="btn sm alt" data-rmm="'+i+'">حذف</button></div>'}).join('')+(H.moments.length<6?'<button type="button" class="btn alt" id="addmo">+ إضافة صورة</button>':'')+'<small style="color:#6a5662">القسم بيظهر بس لو في صورة ليها رابط.</small></div>';
-  h+='<div class="card" style="display:grid;gap:8px"><h3>صور البراندات (شريط الماركات في الرئيسية)</h3><p class="hint" style="color:#6a5662;margin:0">ارفعي صورة بوكس كل براند (مربعة، مثلًا 600×600). البراند اللي من غير صورة بيظهر له البوكس الافتراضي. الاسم لازم يكون نفس اسم الماركة في المنتجات.</p>'+(BN.length?BN.map(function(b,i){return ipick('bi.'+i,H.brandImg[b],b)}).join(''):'<small>مفيش براندات لسه.</small>')+'</div>';
+  h+='<div class="card" style="display:grid;gap:10px"><h3>الماركات في الرئيسية (٦ بلاطات الأولى بتظهر، والباقي في "مشاهدة المزيد")</h3><p class="hint" style="color:#6a5662;margin:0">لكل ماركة: صورة موديل بجودة عالية (مربعة، 1000×1000 أو أكتر)، ولوجو PNG شفاف (الأبيض أحسن)، وكارت عرض اختياري بيظهر في ركن البلاطة. اترتّبي بالأسهم، والماركة اللي مش عايزاها شيلي علامة "ظاهرة".</p>'+(BN.length?ORDER().map(function(b,pos){var i=BN.indexOf(b);return '<fieldset style="border:1px solid #e6d9e0;border-radius:12px;padding:12px;margin:0;display:grid;gap:8px"><legend><b>'+(pos+1)+'. '+esc(b)+(pos<6&&!H.brandHide[b]?' · ظاهرة في الرئيسية':'')+'</b></legend><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label><input type="checkbox" data-bh="'+i+'"'+(H.brandHide[b]?'':' checked')+'> ظاهرة</label><button type="button" class="btn sm alt" data-bmv="'+i+'|-1" aria-label="فوق">▲</button><button type="button" class="btn sm alt" data-bmv="'+i+'|1" aria-label="تحت">▼</button></div>'+ipick('bi.'+i,H.brandImg[b],'صورة الموديل')+ipick('bl.'+i,H.brandLogo[b],'اللوجو (PNG شفاف)')+'<label>كارت العرض (اختياري)<input data-k="bt.'+i+'" value="'+esc(H.brandTag[b]||'')+'" maxlength="24" placeholder="مثلًا: 50% OFF أو جديد"></label></fieldset>'}).join(''):'<small>مفيش براندات عدسات لسه.</small>')+'</div>';
   h+='<div class="card"><h3>إخفاء أقسام</h3><label><input type="checkbox" data-sh="colors"'+(H.show.colors!==false?' checked':'')+'> قسم "كل لون... حكاية"</label></div>';
   h+='<div style="display:flex;gap:10px"><button class="btn" id="hsave">حفظ الرئيسية</button><button class="btn alt" id="hreset">رجّعي الافتراضي</button></div></div>';
   m.innerHTML=h;
  }
- function ref(k){/* returns [obj,key] */var a=k.split('.');if(a[0]==='sl')return [H.slides[+a[1]],a[2]];if(a[0]==='bn')return [H[a[1]],a[2]];if(a[0]==='fm')return [H.film,a[1]];if(a[0]==='mo')return [H.moments[+a[1]],a[2]];if(a[0]==='bi')return [H.brandImg,BN[+a[1]]];}
+ function ref(k){/* returns [obj,key] */var a=k.split('.');if(a[0]==='sl')return [H.slides[+a[1]],a[2]];if(a[0]==='bn')return [H[a[1]],a[2]];if(a[0]==='fm')return [H.film,a[1]];if(a[0]==='mo')return [H.moments[+a[1]],a[2]];if(a[0]==='bi')return [H.brandImg,BN[+a[1]]];if(a[0]==='bl')return [H.brandLogo,BN[+a[1]]];if(a[0]==='bt')return [H.brandTag,BN[+a[1]]];}
  m.onchange=function(ev){
   var t=ev.target,r;
   if(t.dataset.vup){var vf=t.files[0];if(!vf)return;
@@ -227,6 +228,7 @@ function homeView(){
   else if(d.bn){var b=d.bn.split('.');H[b[0]][b[1]]=t.type==='checkbox'?t.checked:t.value}
   else if(d.fm)H.film[d.fm]=t.value.trim();
   else if(d.mo){var c=d.mo.split('.');H.moments[+c[0]][c[1]]=t.value.trim()}
+  else if(d.bh!=null)H.brandHide[BN[+d.bh]]=!t.checked;
   else if(d.sh)H.show[d.sh]=t.checked;
  };
  m.onclick=function(ev){
@@ -235,6 +237,7 @@ function homeView(){
   else if(t.id==='addmo'){H.moments.push({});paint()}
   else if(t.dataset.rm!=null){H.slides.splice(+t.dataset.rm,1);paint()}
   else if(t.dataset.rmm!=null){H.moments.splice(+t.dataset.rmm,1);paint()}
+  else if(t.dataset.bmv){var mv=t.dataset.bmv.split('|'),nm=BN[+mv[0]],od=ORDER(),ix=od.indexOf(nm),jx=ix+(+mv[1]);if(jx>=0&&jx<od.length){od.splice(ix,1);od.splice(jx,0,nm);H.brandOrder=od;paint()}}
   else if(t.dataset.vclr){delete H.film.video;paint()}
   else if(t.dataset.clr){var r=ref(t.dataset.clr);delete r[0][r[1]];paint()}
   else if(t.id==='hsave'){

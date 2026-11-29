@@ -10,6 +10,19 @@ var S={},PRODUCTS=[],LAST=null,SHP=null,self2=null,GAL=null;
 function img(file,alt,extra){var d=CL.dims[file]||[];return '<img src="'+A(file)+'" alt="'+e(alt||'')+'"'+(d[0]?' width="'+d[0]+'" height="'+d[1]+'"':'')+(extra||'')+'>'}
 var NAV=[['الرئيسية','home'],['العدسات','lenses'],['المحاليل والتعقيم','care'],['الإكسسوارات','accessories'],['اعثري على عدستك','quiz'],['تتبعي طلبك','tracking'],['العروض','offers'],['جرّبي اللون','tryon']];
 CL.TINT={gray:['#eceff2','#8d99a6'],blue:['#e6f0fb','#5b8fd0'],brown:['#f3eae2','#8a6a55'],green:['#e7f4ea','#5aa36e'],hazel:['#f1ecd9','#a08a4e'],honey:['#f9edd3','#d3a24a'],lilac:['#f0e8fa','#9b7cc9'],cocoa:['#efe3dc','#7b5648']};
+CL.brandList=function(P,S0){
+ var HH=(S0&&S0.home)||{},BH=HH.brandHide||{},ORD=HH.brandOrder||[],BI=HH.brandImg||{},BL=HH.brandLogo||{},BT=HH.brandTag||{},seen={},names=[],cnt={};
+ (P||[]).forEach(function(p){if(p.category==='lenses'&&p.brand){cnt[p.brand]=(cnt[p.brand]||0)+1;if(!seen[p.brand]){seen[p.brand]=1;names.push(p.brand)}}});
+ return ORD.filter(function(n){return seen[n]}).concat(names.filter(function(n){return ORD.indexOf(n)<0})).filter(function(n){return !BH[n]}).map(function(n){
+  var f=(P||[]).filter(function(p){return p.brand===n&&p.image&&p.image.indexOf('lens-box')<0})[0];
+  return {name:n,image:BI[n]||(f&&f.image)||'',logo:BL[n]||'',tag:BT[n]||'',n:cnt[n]}});
+};
+CL.brandTiles=function(list){
+ return '<div class="btiles">'+list.map(function(b){
+  return '<a class="btile" href="'+CL.url.catalog+'?brand='+encodeURIComponent(b.name)+'" aria-label="'+e(b.name)+'">'+(b.image?img(b.image,'',' class="bt-bg" loading="lazy" decoding="async"'):'<span class="bt-bg bt-ph"></span>')+'<span class="bt-ov"></span>'
+   +(b.logo?img(b.logo,b.name,' class="bt-logo" loading="lazy" decoding="async"'):'<b class="bt-name">'+e(b.name)+'</b>')
+   +(b.tag?'<span class="bt-tag"><i>'+e(b.tag)+'</i></span>':'')+'</a>'}).join('')+'</div>';
+};
 CL.ui={
  img:img,
  init:function(s,p){S=s||{};PRODUCTS=p||[];

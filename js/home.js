@@ -69,13 +69,12 @@ function filmPlay(){
  new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting)go();else v.pause()})},{threshold:.35}).observe(v);
 }
 function home(P,C,S){
- var live=CL.config.mode==='live',brands=!live&&S.brands&&S.brands.length?S.brands:(function(){var l=[],s={};P.forEach(function(p){if(p.category==='lenses'&&p.brand&&!s[p.brand]){s[p.brand]=1;l.push({name:p.brand})}});return l})();
- var BI=(S.home&&S.home.brandImg)||{};brands=brands.map(function(b){return {name:b.name,image:BI[b.name]||b.image||'img/lens-box.webp'}});
+ var BL=CL.brandList(P,S),BTOP=BL.slice(0,6);
  var f=C.film||{};
  var cats=[['lenses','العدسات','lenses'],['care','محاليل وتعقيم','care'],['accessories','الإكسسوارات','accessories']];
  return '<div class="wrap">'+CL.ui.trust()
  +hero(C.heroSlides)
- +'<section class="section">'+brandsRow(brands)+'<div class="categories">'+cats.map(function(c){return '<a class="category" href="'+link(c[2])+'">'+img('img/category-'+c[0]+'.svg','')+c[1]+'</a>'}).join('')+'</div></section>'
+ +'<section class="section">'+(BTOP.length?CL.brandTiles(BTOP)+(BL.length>6?'<p class="bt-more"><a class="btn alt" href="'+U.brands+'">مشاهدة المزيد من الماركات</a></p>':''):'')+'<div class="categories">'+cats.map(function(c){return '<a class="category" href="'+link(c[2])+'">'+img('img/category-'+c[0]+'.svg','')+c[1]+'</a>'}).join('')+'</div></section>'
  +(C.show.colors===false?'':'<section class="section">'+title('كل لون... حكاية')+'<div class="colors">'+C.colors.map(function(c){return '<a href="'+U.catalog+'?color='+e(c.id)+'">'+img(c.image,c.label,' loading="lazy" decoding="async"')+e(c.label)+'</a>'}).join('')+'</div></section>')
  +'<section class="section">'+title('الأكثر طلبًا','catalog')+grid(P.slice(0,4))+'</section>'
  +(C.show.film===false||!(C.film&&C.film.video)?'':'<section class="section film-sec"><div class="film"><video class="film-v" src="'+e(f.video)+'" poster="'+e(f.cover||'')+'" muted loop playsinline preload="metadata" disablepictureinpicture aria-label="عالم Catchy Lens"></video></div></section>')
