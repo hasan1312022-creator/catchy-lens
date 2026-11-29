@@ -15,8 +15,14 @@ function result(o){
 function render(){
  var a=document.getElementById('app'),isNew=qs.get('new')==='1'&&last&&String(last.id)===qs.get('id');
  var h=CL.ui.header()+'<main id="main" class="wrap orderpage">';
- if(isNew)h+='<div class="success"><div class="ok">'+I('eye')+'</div><h1>تم استلام طلبك</h1><p>رقم طلبك <b>'+e(last.id)+'</b>. احتفظي بيه لتتبع الطلب.</p><p>إجمالي الطلب <b>'+CL.money(last.total)+'</b> (شامل الشحن '+(last.fee?CL.money(last.fee):'مجاني')+') — الدفع عند الاستلام.</p>'+(last.offer?'<p>العرض المطبّق: <b>'+e(last.offer)+'</b>'+(last.gift?' — '+e(last.gift):'')+'</p>':'')
-  +'<p>هنكلمك على الموبايل لتأكيد الطلب قبل الشحن.'+(last.supplier?' بما إن فيه قوة نظر، بنجهّزها من المورد وممكن تاخد وقت أطول.':'')+'</p>'+(S.whatsapp?'<a class="btn alt" href="https://wa.me/'+e(S.whatsapp)+'" target="_blank" rel="noopener">كلمينا على واتساب</a> ':'')+'<a class="btn" href="'+U.catalog+'">كمّلي تسوق</a></div>';
+ if(isNew){
+  var fn=String(last.name||'').trim().split(/\s+/)[0],its=(last.items||[]).map(function(x){return '<li><span class="su-img">'+CL.ui.img(x.i,x.n,' loading="lazy" decoding="async"')+(x.q>1?'<b>×'+x.q+'</b>':'')+'</span><small>'+e(x.b||'')+'</small><span>'+e(x.n||'')+'</span></li>'}).join('');
+  h+='<div class="success"><div class="ok">'+I('check')+'</div><h1>شكرًا'+(fn?' يا '+e(fn):'')+' 💜</h1><p class="su-lead">طلبك وصلنا، ومبسوطين إنك اخترتي كاتشي لينس.</p>'
+   +'<span class="su-no">رقم طلبك <b>'+e(last.id)+'</b></span>'+(its?'<ul class="su-items">'+its+'</ul>':'')
+   +'<p>إجمالي الطلب <b>'+CL.money(last.total)+'</b> (شامل الشحن '+(last.fee?CL.money(last.fee):'مجاني')+') — الدفع عند الاستلام.</p>'+(last.offer?'<p>العرض المطبّق: <b>'+e(last.offer)+'</b>'+(last.gift?' — '+e(last.gift):'')+'</p>':'')
+   +'<ol class="su-next"><li><b>١</b> هنكلمك على الموبايل لتأكيد الطلب</li><li><b>٢</b> نجهّزه ونشحنه ليكي</li><li><b>٣</b> تستلميه وتدفعي عند الاستلام</li></ol>'
+   +(last.supplier?'<p class="note">بما إن فيه قوة نظر، بنجهّزها من المورد وممكن تاخد وقت أطول.</p>':'')+'<p class="note">احتفظي برقم الطلب لتتبعه من الأسفل.</p>'+(S.whatsapp?'<a class="btn alt" href="https://wa.me/'+e(S.whatsapp)+'" target="_blank" rel="noopener">كلمينا على واتساب</a> ':'')+'<a class="btn" href="'+U.catalog+'">كمّلي تسوق</a></div>';
+ }
  h+='<section class="trackform"><h2 style="font-size:24px">'+(isNew?'تتبعي طلبك':'تتبعي طلبك')+'</h2><form id="tf" novalidate><label>رقم الطلب<input name="id" inputmode="numeric" dir="ltr" value="'+e(qs.get('id')||(last&&last.id)||'')+'" required></label><label>رقم الموبايل<input name="phone" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx" value="'+e(last&&last.phone||'')+'" required></label><button class="btn" type="submit">تتبعي</button></form><div id="tr" aria-live="polite"></div></section></main>'+CL.ui.footer();
  a.innerHTML=h;a.removeAttribute('aria-busy');CL.ui.bind();
  document.getElementById('tf').addEventListener('submit',function(ev){

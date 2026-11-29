@@ -36,14 +36,19 @@ function offerBox(){
 function totals(){
  var sub=subtotal(),E=evl(),f=fee(),t=f==null?null:sub-E.disc+f,need=!E.free&&S.freeShipMin&&sub-E.disc<S.freeShipMin?S.freeShipMin-(sub-E.disc):0;
  return '<dl class="sum"><div><dt>المنتجات</dt><dd>'+CL.money(sub)+'</dd></div>'+(E.disc?'<div><dt>'+e(E.offer.name)+'</dt><dd>− '+CL.money(E.disc)+'</dd></div>':'')+'<div><dt>الشحن</dt><dd>'+(f==null?'يتحدد بعد اختيار المنطقة':(f===0?'مجاني':CL.money(f)))+'</dd></div><div class="tot"><dt>الإجمالي</dt><dd>'+(t==null?'—':CL.money(t))+'</dd></div></dl>'
-  +(need>0?'<p class="note">باقي '+CL.money(need)+' ويبقى الشحن مجاني.</p>':'')+'<p class="note">الدفع عند الاستلام. لو فيه كود خصم، بيتطبق عند تأكيد الطلب.</p>';
+  +'<p class="note">الدفع عند الاستلام. لو فيه كود خصم، بيتطبق عند تأكيد الطلب.</p>';
+}
+function freebar(){
+ var m=+S.freeShipMin||0,E=evl();if(!m||E.free)return '';
+ var cur=Math.max(0,subtotal()-E.disc),left=m-cur,pct=Math.max(4,Math.min(100,Math.round(cur/m*100)));
+ return '<div class="freebar'+(left<=0?' done':'')+'" role="status"><p>'+(left<=0?'الشحن عليكي مجاني 🎉':'فاضل <b>'+CL.money(left)+'</b> وشحنك ببلاش')+'</p><div class="fb-track"><i style="width:'+pct+'%"></i></div></div>';
 }
 function render(){
  var a=document.getElementById('app'),L=lines(),n=L.length;
  var head=CL.ui.header(),foot=CL.ui.footer();
  if(!n){a.innerHTML=head+'<main id="main" class="wrap"><div class="section-empty">'+I('bag')+'<h1 style="font-size:26px;margin:6px 0">السلة فاضية</h1><h3>لسه ما ضفتيش حاجة</h3><a class="btn" href="'+U.catalog+'">تصفحي المنتجات</a></div></main>'+foot;CL.ui.bind();return}
  var okAny=L.some(function(x){return x.ok});
- a.innerHTML=head+'<main id="main" class="wrap cartpage"><h1 style="font-size:28px">السلة</h1><div class="cartgrid"><section aria-label="المنتجات"><ul class="ci-list">'+L.map(item).join('')+'</ul></section>'
+ a.innerHTML=head+'<main id="main" class="wrap cartpage"><h1 style="font-size:28px">السلة</h1>'+freebar()+'<div class="cartgrid"><section aria-label="المنتجات"><ul class="ci-list">'+L.map(item).join('')+'</ul></section>'
   +'<aside class="checkout"><h2 style="font-size:22px;margin:0 0 10px">بيانات التوصيل</h2><form id="co" novalidate autocomplete="on">'
   +'<label>الاسم<input name="customer" autocomplete="name" required maxlength="120"></label>'
   +'<label>رقم الموبايل<input name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="01xxxxxxxxx" required maxlength="14"></label>'
@@ -78,7 +83,7 @@ function submit(ev){
  if(E.pickGift)payload.lines.push({variant:giftSel(E.offer).id,q:1,pr:'gift',pl:null});
  CL.data.order(payload).then(function(r){
   if(r&&r.ok){CL.store.set('cl-contact',{customer:payload.customer,phone:ph,address:payload.address});
-   CL.store.set('cl-last',{id:r.order.order_id,phone:ph,total:r.order.total,fee:r.order.ship_fee,supplier:!!r.order.needs_supplier,offer:r.order.offer||'',gift:r.order.gift||''});
+   CL.store.set('cl-last',{name:payload.customer,items:L.slice(0,4).map(function(x){return {b:x.p.brand,n:x.p.name,i:x.p.image,q:x.it.q}}),id:r.order.order_id,phone:ph,total:r.order.total,fee:r.order.ship_fee,supplier:!!r.order.needs_supplier,offer:r.order.offer||'',gift:r.order.gift||''});
    if(payload.coupon)CL.store.set('cl-coupon',null);CL.store.set('cl-cart',[]);location.href='order.html?id='+encodeURIComponent(r.order.order_id)+'&new=1';return}
   err((r&&(MSG[r.error]||r.message))||MSG.server);
  }).catch(function(){err('تعذر الاتصال. اتأكدي من الإنترنت وحاولي تاني.')}).then(function(){busy=false;if(btn&&document.body.contains(btn)){btn.disabled=false;btn.textContent='تأكيد الطلب'}});
