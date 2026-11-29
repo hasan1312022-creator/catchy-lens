@@ -69,7 +69,7 @@ function filmPlay(){
  new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting)go();else v.pause()})},{threshold:.35}).observe(v);
 }
 function home(P,C,S){
- var brands=S.brands&&S.brands.length?S.brands:(function(){var l=[],s={};P.forEach(function(p){if(!s[p.brand]){s[p.brand]=1;l.push({name:p.brand})}});return l})();
+ var live=CL.config.mode==='live',brands=!live&&S.brands&&S.brands.length?S.brands:(function(){var l=[],s={};P.forEach(function(p){if(p.category==='lenses'&&p.brand&&!s[p.brand]){s[p.brand]=1;l.push({name:p.brand})}});return l})();
  var BI=(S.home&&S.home.brandImg)||{};brands=brands.map(function(b){return {name:b.name,image:BI[b.name]||b.image||'img/lens-box.webp'}});
  var f=C.film||{};
  var cats=[['lenses','العدسات','lenses'],['care','محاليل وتعقيم','care'],['accessories','الإكسسوارات','accessories']];
