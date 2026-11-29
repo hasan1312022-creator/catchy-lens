@@ -295,3 +295,12 @@ html.lock{overflow:hidden}
 .film-sec{padding-top:8px}
 .film-v{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:#f1e4ee;border-radius:20px}
 @media(min-width:900px){.film-v{aspect-ratio:16/9;max-height:80vh}}
+
+/* v2.3 drawer: lenses -> brands submenu */
+.drawer .dr-sub,.drawer .dr-back{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;border-bottom:1px solid #e9dde6;padding:13px 4px;font-size:17px;color:inherit;text-align:start}
+.drawer .dr-sub i,.drawer .dr-back i{font-style:normal;font-size:26px;line-height:1;color:#8a5a7c}
+.drawer .dr-back{justify-content:flex-start;gap:8px;font-weight:700}
+.drawer .dr-all{font-weight:700;color:#8a5a7c}
+.drawer .dr-panel{display:none}
+.drawer nav.sub .dr-main{display:none}
+.drawer nav.sub .dr-panel{display:block}
