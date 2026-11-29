@@ -292,5 +292,6 @@ html.lock{overflow:hidden}
 @media(max-width:800px){.lb-nav{width:40px;height:40px}}
 
 /* v2.3 film: inline autoplay video */
-.film-v{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#f1e4ee;border-radius:20px}
-@media(min-width:900px){.film-v{aspect-ratio:2.4}}
+.film-sec{padding-top:8px}
+.film-v{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:#f1e4ee;border-radius:20px}
+@media(min-width:900px){.film-v{aspect-ratio:16/9;max-height:80vh}}
