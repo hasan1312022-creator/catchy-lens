@@ -78,7 +78,7 @@ function home(P,C,S){
  +'<section class="section">'+brandsRow(brands)+'<div class="categories">'+cats.map(function(c){return '<a class="category" href="'+link(c[2])+'">'+img('img/category-'+c[0]+'.svg','')+c[1]+'</a>'}).join('')+'</div></section>'
  +(C.show.colors===false?'':'<section class="section">'+title('كل لون... حكاية')+'<div class="colors">'+C.colors.map(function(c){return '<a href="'+U.catalog+'?color='+e(c.id)+'">'+img(c.image,c.label,' loading="lazy" decoding="async"')+e(c.label)+'</a>'}).join('')+'</div></section>')
  +'<section class="section">'+title('الأكثر طلبًا','catalog')+grid(P.slice(0,4))+'</section>'
- +(C.show.film===false||!(C.film&&C.film.video)?'':'<section class="section">'+title('فيديو البراند')+'<div class="film"><video class="film-v" src="'+e(f.video)+'" poster="'+e(f.cover||'')+'" muted loop playsinline preload="metadata" disablepictureinpicture aria-label="عالم Catchy Lens"></video></div></section>')
+ +(C.show.film===false||!(C.film&&C.film.video)?'':'<section class="section film-sec"><div class="film"><video class="film-v" src="'+e(f.video)+'" poster="'+e(f.cover||'')+'" muted loop playsinline preload="metadata" disablepictureinpicture aria-label="عالم Catchy Lens"></video></div></section>')
  +banner(C.quiz)+banner(C.offers,'alt')
  +'<section class="section">'+title('وصل حديثًا','catalog')+grid(P.slice(4,8))+'</section>'
  +banner(C.arrivals)
