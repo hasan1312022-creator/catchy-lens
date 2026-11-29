@@ -326,3 +326,25 @@ body.tinted .stickybar{border-top:3px solid var(--tint-d)}
 .sharewa{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;width:100%}
 .sharewa .ico{width:20px;height:20px;fill:currentColor}
 @media(prefers-reduced-motion:reduce){.card.rv{opacity:1;transform:none;transition:none}.wish.pop{animation:none}}
+
+/* v2.4 free-shipping bar + thank-you page */
+.freebar{background:#fff;border:1px solid #efdde6;border-radius:16px;padding:12px 16px;margin:6px 0 16px}
+.freebar p{margin:0 0 8px;font-size:15px}.freebar b{color:#8a5a7c}
+.fb-track{height:8px;background:#f1e4ee;border-radius:99px;overflow:hidden}
+.fb-track i{display:block;height:100%;background:linear-gradient(90deg,#c58ab3,#8a5a7c);border-radius:99px;transition:width .6s ease}
+.freebar.done{background:#e7f4ea;border-color:#cfe6d4}.freebar.done .fb-track i{background:#5aa36e}
+.success{position:relative;overflow:hidden;background:linear-gradient(180deg,#fff,#fdf3f8)}
+.success .ok{background:#e7f4ea;animation:okpop .6s ease both}.success .ok svg{stroke:#3f8a58;color:#3f8a58;fill:none}
+@keyframes okpop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+.su-lead{color:#6b4a60}
+.su-no{background:#f1e4ee;border-radius:99px;padding:6px 16px;font-size:15px}
+.su-items{list-style:none;margin:6px 0;padding:0;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.su-items li{width:92px;text-align:center;font-size:12px;line-height:1.3;display:grid;gap:2px;justify-items:center}
+.su-img{position:relative;display:block;width:92px;height:92px;border-radius:16px;overflow:hidden;background:#f1e4ee}
+.su-img img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
+.su-img b{position:absolute;bottom:4px;left:4px;background:#381a30;color:#fff;border-radius:99px;font-size:11px;padding:0 7px}
+.su-items small{color:#8a7280}
+.su-next{list-style:none;margin:6px 0;padding:0;display:grid;gap:8px;text-align:start;width:100%;max-width:340px}
+.su-next li{display:flex;gap:10px;align-items:center;font-size:14px}
+.su-next b{flex:0 0 26px;height:26px;border-radius:50%;background:#381a30;color:#fff;display:grid;place-items:center;font-size:13px}
+@media(prefers-reduced-motion:reduce){.success .ok{animation:none}.fb-track i{transition:none}}
