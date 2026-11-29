@@ -3,6 +3,12 @@ var CL=window.CL,U=CL.url,I=CL.icon,e=CL.esc,A=CL.asset;
 var DUR={daily:'يومية',monthly:'شهرية',quarterly:'٣ شهور',semiannual:'٦ شهور',yearly:'سنوية'};
 var CATN={lenses:'العدسات',care:'المحاليل والتعقيم',accessories:'الإكسسوارات'};
 var P,S={},ALL=[],cur=0;
+var TINT={gray:['#eceff2','#8d99a6'],blue:['#e6f0fb','#5b8fd0'],brown:['#f3eae2','#8a6a55'],green:['#e7f4ea','#5aa36e'],hazel:['#f1ecd9','#a08a4e'],honey:['#f9edd3','#d3a24a'],lilac:['#f0e8fa','#9b7cc9'],cocoa:['#efe3dc','#7b5648']};
+function tint(){
+ var t=TINT[P&&P.color];if(!t||P.category!=='lenses')return;
+ var b=document.body;b.style.setProperty('--tint',t[0]);b.style.setProperty('--tint-d',t[1]);
+ requestAnimationFrame(function(){requestAnimationFrame(function(){b.classList.add('tinted')})});
+}
 function slug(){return new URLSearchParams(CL.qs()).get('slug')||window.__SLUG||''}
 function powerOpts(sel){return (CL.planoOk(P)?'<option value="0.00">بدون قوة (0.00)</option>':'')+CL.powerList(P,S).map(function(x){return '<option value="'+e(x)+'"'+(x===sel?' selected':'')+'>'+e(x)+'</option>'}).join('')}
 var GI=0,GIMGS=[];
@@ -125,6 +131,6 @@ Promise.all([CL.data.catalog(),CL.data.settings()]).then(function(r){
  document.title=P.name+' | '+P.brand+' | Catchy Lens';
  var m=document.querySelector('meta[name=description]');if(m)m.content=P.name+' من '+P.brand+' على Catchy Lens.';
  document.getElementById('app').innerHTML=CL.ui.header()+'<main id="main">'+page()+'</main>'+CL.ui.footer();
- CL.ui.bind();bind();jsonld();
+ CL.ui.bind();bind();jsonld();tint();
 }).catch(function(){document.getElementById('app').innerHTML='<div class="wrap"><div class="section-empty"><h3>حصلت مشكلة في التحميل</h3><button type="button" class="btn" onclick="location.reload()">حاولي تاني</button></div></div>'});
 })();
