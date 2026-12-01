@@ -23,14 +23,47 @@ CL.brandTiles=function(list){
    +(b.logo?img(b.logo,b.name,' class="bt-logo" loading="lazy" decoding="async"'):'<b class="bt-name">'+e(b.name)+'</b>')
    +(b.tag?'<span class="bt-tag"><i>'+e(b.tag)+'</i></span>':'')+'</a>'}).join('')+'</div>';
 };
+/* try-on helper: which lenses have a try-on colour (shared by home / catalog / product / try-on page) */
+CL.try=(function(){
+ var DEF=[['Siri Green','أخضر'],['Siri Blue','أزرق'],['Siri Gray','رمادي'],['Siri Brown','بني'],['Siri Crown Brown','كراون بني'],['Siri Latte','لاتيه'],['Siri Hazy Gray','هيزي رمادي'],['Siri Crown Gray','كراون رمادي'],['Siri Rainbow Blue','رينبو أزرق'],['Siri Crown Green','كراون أخضر']];
+ function norm(t){return String(t||'').toLowerCase().replace(/\s+/g,' ').trim()}
+ function isSiri(t){return /siri|سيري|سيرى/i.test(t)}
+ function strip(t){return norm(t).replace(/^(siri|سيري|سيرى)(\s+(eyes|ايز|آيز|إيز))?\s*/i,'').trim()}
+ function defaults(){return DEF.map(function(d,i){return {name:d[1],en:d[0],brand:'Siri Eyes',img:'img/tryon/siri-'+(i<9?'0':'')+(i+1)+'.webp'}})}
+ function items(S){
+  var a=(S&&S.tryon&&S.tryon.items&&S.tryon.items.length)?S.tryon.items:defaults();
+  a=a.filter(function(i){return i&&i.img});
+  a.forEach(function(it){it.brand=(it.brand&&String(it.brand).trim())||'Siri Eyes'});
+  return a;
+ }
+ function match(it,P){
+  if(it.variant)return (P||[]).filter(function(p){return p.id===+it.variant})[0]||null;
+  var enAr={};DEF.forEach(function(d){enAr[norm(d[1])]=norm(d[0]);enAr[norm(d[0])]=norm(d[1])});
+  var cand=[norm(it.name),norm(it.en||'')];cand.push(enAr[cand[0]]||'');cand.push(enAr[cand[1]]||'');
+  var cs=cand.filter(Boolean),cs2=cs.map(strip),siri=isSiri(it.brand)||isSiri(it.en||''),nb=norm(it.brand);
+  return (P||[]).filter(function(p){
+   if(p.category!=='lenses')return false;
+   var pb=norm(p.brand+' '+(p.fullName||''));
+   if(siri?!isSiri(pb):!(nb&&(pb.indexOf(nb)>-1||(norm(p.brand)&&nb.indexOf(norm(p.brand))>-1))))return false;
+   var pn=norm(p.name),ps=strip(p.name);
+   return cs.indexOf(pn)>-1||cs2.indexOf(ps)>-1||cs.indexOf(ps)>-1;
+  })[0]||null;
+ }
+ var ST=null;
+ function init(S,P){var it=items(S);it.forEach(function(x){x.p=match(x,P)});ST={items:it,ids:{}};it.forEach(function(x){if(x.p)ST.ids[x.p.id]=1})}
+ return {DEF:DEF,defaults:defaults,items:items,match:match,init:init,
+  list:function(){return ST?ST.items.filter(function(x){return x.p}):[]},
+  has:function(p){return !!(ST&&p&&ST.ids[p.id])},
+  url:function(p){return CL.url.tryon+'&c='+encodeURIComponent(p.id)}};
+})();
 CL.ui={
  img:img,
- init:function(s,p){S=s||{};PRODUCTS=p||[];
+ init:function(s,p){S=s||{};PRODUCTS=p||[];try{CL.try.init(S,PRODUCTS)}catch(x){}
   try{if(S.wheel&&S.wheel.on&&!/(cart|order|admin|extra)\.html/.test(location.pathname)&&!window.__NOWHEEL){var sc=document.createElement('script');sc.src=CL.config.base+'js/wheel.js';sc.onload=function(){CL.wheel.start(S.wheel)};document.head.appendChild(sc)}}catch(x){}},
  trust:function(){return '<div class="trust">'+[['eye','عدسات أصلية'],['truck','شحن سريع'],['bag','دفع عند الاستلام'],['return','استرجاع']].map(function(x){return '<span>'+I(x[0])+x[1]+'</span>'}).join('')+'</div>'},
  header:function(){
   var n=CL.cart.count();
-  return '<a class="sr" href="#main">تخطي إلى المحتوى</a><div class="top">'+e(S.announcement||'')+'</div><header><div class="head"><div class="tools"><button class="iconbtn" data-menu aria-label="القائمة">'+I('menu')+'</button><a class="iconbtn" href="'+U.search+'" aria-label="بحث">'+I('search')+'</a><a class="iconbtn" href="'+U.catalog+'" aria-label="فلتر">'+I('filter')+'</a></div><a href="'+U.home+'" aria-label="Catchy Lens">'+img('logo.svg','Catchy Lens',' class="logo"')+'</a><div class="tools end"><a class="iconbtn desktop-only" href="'+U.wishlist+'" aria-label="المفضلة">'+I('heart')+'</a><a class="iconbtn" data-cartlink href="'+U.cart+'" aria-label="السلة">'+I('bag')+(n?'<span class="count">'+n+'</span>':'')+'</a></div></div><nav class="nav">'+NAV.map(function(x){return '<a href="'+U[x[1]]+'">'+x[0]+'</a>'}).join('')+'</nav></header><div class="drawer" hidden><nav aria-label="القائمة"><button class="x" data-menu aria-label="إغلاق">×</button><div class="dr-main">'+NAV.concat([['من نحن','about'],['الأسئلة الشائعة','faq'],['تواصلي معانا','contact']]).map(function(x){return x[1]==='lenses'?'<button type="button" class="dr-sub" data-sub="1"><span>'+x[0]+'</span><i aria-hidden="true">‹</i></button>':'<a href="'+U[x[1]]+'">'+x[0]+'</a>'}).join('')+'</div><div class="dr-panel"><button type="button" class="dr-back" data-sub="0"><i aria-hidden="true">›</i><span>رجوع</span></button><a class="dr-all" href="'+U.lenses+'">كل العدسات</a>'+(function(){var seen={},o=[];PRODUCTS.forEach(function(p){if(p.category==='lenses'&&p.brand&&!seen[p.brand]){seen[p.brand]=1;o.push(p.brand)}});return o.map(function(b){return '<a href="'+U.catalog+'?category=lenses&brand='+encodeURIComponent(b)+'">'+e(b)+'</a>'}).join('')})()+'</div></nav></div>';
+  return '<a class="sr" href="#main">تخطي إلى المحتوى</a><div class="top">'+e(S.announcement||'')+'</div>'+(/p=tryon/.test(location.search)&&/extra\.html/.test(location.pathname)?'':'<a class="trystrip" href="'+U.tryon+'"><span aria-hidden="true">👁️</span> جرّبي أي لون على عينك <b>جرّبي دلوقتي ‹</b></a>')+'<header><div class="head"><div class="tools"><button class="iconbtn" data-menu aria-label="القائمة">'+I('menu')+'</button><a class="iconbtn" href="'+U.search+'" aria-label="بحث">'+I('search')+'</a><a class="iconbtn" href="'+U.catalog+'" aria-label="فلتر">'+I('filter')+'</a></div><a href="'+U.home+'" aria-label="Catchy Lens">'+img('logo.svg','Catchy Lens',' class="logo"')+'</a><div class="tools end"><a class="iconbtn desktop-only" href="'+U.wishlist+'" aria-label="المفضلة">'+I('heart')+'</a><a class="iconbtn" data-cartlink href="'+U.cart+'" aria-label="السلة">'+I('bag')+(n?'<span class="count">'+n+'</span>':'')+'</a></div></div><nav class="nav">'+NAV.map(function(x){return '<a href="'+U[x[1]]+'">'+x[0]+'</a>'}).join('')+'</nav></header><div class="drawer" hidden><nav aria-label="القائمة"><button class="x" data-menu aria-label="إغلاق">×</button><div class="dr-main">'+NAV.concat([['من نحن','about'],['الأسئلة الشائعة','faq'],['تواصلي معانا','contact']]).map(function(x){return x[1]==='lenses'?'<button type="button" class="dr-sub" data-sub="1"><span>'+x[0]+'</span><i aria-hidden="true">‹</i></button>':'<a href="'+U[x[1]]+'">'+x[0]+'</a>'}).join('')+'</div><div class="dr-panel"><button type="button" class="dr-back" data-sub="0"><i aria-hidden="true">›</i><span>رجوع</span></button><a class="dr-all" href="'+U.lenses+'">كل العدسات</a>'+(function(){var seen={},o=[];PRODUCTS.forEach(function(p){if(p.category==='lenses'&&p.brand&&!seen[p.brand]){seen[p.brand]=1;o.push(p.brand)}});return o.map(function(b){return '<a href="'+U.catalog+'?category=lenses&brand='+encodeURIComponent(b)+'">'+e(b)+'</a>'}).join('')})()+'</div></nav></div>';
  },
  footer:function(){
   var D=CL.defaults||{},wl=S.whatsapp?'https://wa.me/'+e(S.whatsapp):'';
@@ -46,7 +79,7 @@ CL.ui={
   var d=CL.dims[p.image]||[],disc=p.oldPrice&&p.price&&p.oldPrice>p.price?Math.round((1-p.price/p.oldPrice)*100):0,href=U.product(p);
   var out=p.state==='out',chip='',tl=p.category==='lenses'?CL.typeLabel(p):'';
   var tn=p.category==='lenses'&&CL.TINT[p.color];
-  return '<article class="card'+(tn?' tc':'')+'"'+(tn?' style="--ct:'+tn[0]+';--ctd:'+tn[1]+'"':'')+'><button class="wish'+(CL.wish.has(p.id)?' selected':'')+'" data-wish="'+p.id+'" aria-label="المفضلة" aria-pressed="'+CL.wish.has(p.id)+'">'+I('heart')+'</button><button type="button" class="qvbtn" data-qv="'+p.id+'" aria-label="نظرة سريعة">'+I('eye')+'</button><a class="photo" href="'+href+'">'+img(p.image,p.name,' loading="lazy" decoding="async"')+(disc?'<span class="tag discount"><bdi dir="ltr">-'+disc+'%</bdi></span>':'')+chip+'</a><div class="card-info"><span class="brand">'+e(p.brand)+'</span>'+(tl?'<small class="ttag">'+tl+'</small>':'')+'<a href="'+href+'"><h3>'+e(p.name)+'</h3></a><div class="price">'+CL.money(p.price)+'</div>'+(p.oldPrice?'<del class="old">السعر القديم: '+CL.money(p.oldPrice)+'</del>':'')+'<span class="stock '+(p.state==='in'?'':e(p.state))+'">'+(CL.state[p.state]||'')+'</span>'+(out?'<a class="btn" href="'+href+'">شوفي التفاصيل</a>':'<button type="button" class="btn" data-add="'+p.id+'">أضيفي للسلة</button>')+(p.state==='pre'?'<small>'+(S.leadDays?'تُجهّز خلال '+e(S.leadDays)+' أيام':'تُجهّز بالطلب')+'</small>':'')+'</div></article>';
+  return '<article class="card'+(tn?' tc':'')+'"'+(tn?' style="--ct:'+tn[0]+';--ctd:'+tn[1]+'"':'')+'><button class="wish'+(CL.wish.has(p.id)?' selected':'')+'" data-wish="'+p.id+'" aria-label="المفضلة" aria-pressed="'+CL.wish.has(p.id)+'">'+I('heart')+'</button><button type="button" class="qvbtn" data-qv="'+p.id+'" aria-label="نظرة سريعة">'+I('eye')+'</button><a class="photo" href="'+href+'">'+img(p.image,p.name,' loading="lazy" decoding="async"')+(disc?'<span class="tag discount"><bdi dir="ltr">-'+disc+'%</bdi></span>':'')+chip+'</a><div class="card-info"><span class="brand">'+e(p.brand)+'</span>'+(tl?'<small class="ttag">'+tl+'</small>':'')+'<a href="'+href+'"><h3>'+e(p.name)+'</h3></a><div class="price">'+CL.money(p.price)+'</div>'+(p.oldPrice?'<del class="old">السعر القديم: '+CL.money(p.oldPrice)+'</del>':'')+'<span class="stock '+(p.state==='in'?'':e(p.state))+'">'+(CL.state[p.state]||'')+'</span>'+(out?'<a class="btn" href="'+href+'">شوفي التفاصيل</a>':'<button type="button" class="btn" data-add="'+p.id+'">أضيفي للسلة</button>')+(CL.try.has(p)?'<a class="trylink" href="'+CL.try.url(p)+'">'+I('eye')+' جرّبيها على عينك</a>':'')+(p.state==='pre'?'<small>'+(S.leadDays?'تُجهّز خلال '+e(S.leadDays)+' أيام':'تُجهّز بالطلب')+'</small>':'')+'</div></article>';
  },
  sheet:function(p,full){
   LAST=document.activeElement;

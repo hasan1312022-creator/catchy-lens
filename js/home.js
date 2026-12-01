@@ -4,7 +4,7 @@ Promise.all([CL.data.catalog(),CL.data.settings(),CL.data.content()]).then(funct
  var P=r[0],S=r[1],C=merge(r[2],S_home(r[1]));
  CL.ui.init(S,P);
  document.getElementById('app').innerHTML=CL.ui.header()+'<main id="main">'+home(P,C,S)+'</main>'+CL.ui.footer();
- CL.ui.bind();slider();filmPlay();
+ CL.ui.bind();slider();filmPlay();liveBind();
 });
 
 function S_home(S){return S&&S.home||null}
@@ -74,6 +74,7 @@ function home(P,C,S){
  var cats=[['lenses','العدسات','lenses'],['care','محاليل وتعقيم','care'],['accessories','الإكسسوارات','accessories']];
  return '<div class="wrap">'+CL.ui.trust()
  +hero(C.heroSlides)
++liveSec()
  +'<section class="section">'+(BTOP.length?CL.brandTiles(BTOP)+(BL.length>6?'<p class="bt-more"><a class="btn alt" href="'+U.brands+'">مشاهدة المزيد من الماركات</a></p>':''):'')+'<div class="categories">'+cats.map(function(c){return '<a class="category" href="'+link(c[2])+'">'+img('img/category-'+c[0]+'.svg','')+c[1]+'</a>'}).join('')+'</div></section>'
  +(C.show.colors===false?'':'<section class="section">'+title('كل لون... حكاية')+'<div class="colors">'+C.colors.map(function(c){return '<a href="'+U.catalog+'?color='+e(c.id)+'">'+img(c.image,c.label,' loading="lazy" decoding="async"')+e(c.label)+'</a>'}).join('')+'</div></section>')
  +'<section class="section">'+title('الأكثر طلبًا','catalog')+grid(P.slice(0,4))+'</section>'
@@ -83,5 +84,56 @@ function home(P,C,S){
  +banner(C.arrivals)
  +(C.show.moments===false||!(C.moments&&C.moments.some(function(m){return m.url}))?'':'<section class="section">'+title('Catchy Moments')+(C.moments&&C.moments.length?'<div class="moments">'+C.moments.map(function(m,i){return '<a href="'+e(m.url||'#')+'" aria-label="لحظة من كاتشي '+(i+1)+'">'+img(m.image,'لحظة من كاتشي '+(i+1),' loading="lazy" decoding="async"')+'</a>'}).join('')+'</div>':'')+'</section>')
  +'</div>';
+}
+
+/* ===== live try-on on the model photo ===== */
+var LV={w:1080,h:540,photo:'img/tryon/live-eyes.jpg',
+ eyes:[{x:186,y:257,r:56,poly:[[45,255],[100,228],[180,220],[250,238],[300,280],[250,288],[180,296],[110,290]]},
+       {x:690,y:257,r:56,poly:[[580,276],[640,235],[700,222],[770,235],[815,255],[760,280],[700,294],[630,290]]}],sel:0,brand:null,list:[],im:{},ready:false};
+function liveSec(){
+ var l=CL.try.list();LV.list=l;if(!l.length)return '';
+ var br=[];l.forEach(function(x){if(br.indexOf(x.brand)<0)br.push(x.brand)});LV.brand=l[0].brand;
+ return '<section class="section live" id="live"><div class="section-title"><h2>جرّبي اللون قدامك</h2></div><p class="live-sub">دوسي على أي لون وشوفيه على عين الموديل، من غير ما تفتحي أي صفحة.</p>'
+ +'<div class="lv-card"><div class="lv-cvw"><canvas id="lv-cv" width="'+LV.w+'" height="'+LV.h+'" role="img" aria-label="عين موديل عليها العدسة"></canvas></div>'
+ +(br.length>1?'<div class="lv-brands" id="lv-brands"></div>':'')+'<div class="lv-chips" id="lv-chips"></div><div class="lv-info" id="lv-info"></div><div class="lv-cta" id="lv-cta"></div></div></section>';
+}
+function liveBind(){
+ var cv=document.getElementById('lv-cv');if(!cv)return;
+ var ctx=cv.getContext('2d'),base=new Image(),l=LV.list;
+ var bb=document.getElementById('lv-brands'),ch=document.getElementById('lv-chips'),inf=document.getElementById('lv-info'),cta=document.getElementById('lv-cta');
+ base.onload=function(){LV.ready=true;draw()};base.src=A(LV.photo);
+ l.forEach(function(it){var i=new Image();i.crossOrigin='anonymous';i.onload=function(){if(LV.ready&&l[LV.sel]===it)draw()};i.src=A(it.img);LV.im[it.img]=i});
+ var bc=document.createElement('canvas');bc.width=LV.w;bc.height=LV.h;var bctx=bc.getContext('2d',{willReadFrequently:true});
+ function paint(){
+  if(bb)bb.innerHTML=[].filter.call(l.map(function(x){return x.brand}),function(b,i,a){return a.indexOf(b)===i}).map(function(b){return '<button type="button" class="'+(b===LV.brand?'on':'')+'" data-b="'+e(b)+'">'+e(b)+'</button>'}).join('');
+  ch.innerHTML='<button type="button" class="ch none'+(LV.sel<0?' on':'')+'" data-k="-1"><span class="nn">بدون<br>عدسة</span><span>الأصلي</span></button>'+l.map(function(o,k){return o.brand===LV.brand?'<button type="button" class="ch'+(k===LV.sel?' on':'')+'" data-k="'+k+'"><img src="'+e(A(o.img))+'" alt="" loading="lazy"><span>'+e(o.name)+'</span></button>':''}).join('');
+  var it=l[LV.sel];
+  if(it){var p=it.p;inf.innerHTML='<span class="brand">'+e(it.brand)+'</span><b>'+e(it.name)+'</b><span class="price">'+CL.money(p.price)+'</span>';
+   cta.innerHTML='<a class="btn" href="'+CL.try.url(p)+'">جرّبيها على وشك أنتِ</a><a class="btn alt" href="'+U.product(p)+'">اشتري العدسة</a>'}
+  else{inf.innerHTML='<b>العين الطبيعية</b>';cta.innerHTML='<a class="btn" href="'+U.tryon+'">جرّبي على وشك أنتِ</a>'}
+ }
+ function lens(it,o){
+  var im=LV.im[it.img];if(!im||!im.complete||!im.naturalWidth)return;
+  var r=o.r*1.02;
+  ctx.save();ctx.beginPath();o.poly.forEach(function(q,i){i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});ctx.closePath();ctx.clip();
+  try{ctx.filter='blur(.5px)'}catch(z){}
+  ctx.globalAlpha=.94;ctx.drawImage(im,o.x-r,o.y-r,2*r,2*r);ctx.filter='none';ctx.globalAlpha=1;
+  ctx.beginPath();ctx.arc(o.x,o.y,r,0,7);ctx.clip();
+  var g=ctx.createLinearGradient(0,o.y-r,0,o.y+r*.3);g.addColorStop(0,'rgba(0,0,0,.35)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(o.x-r,o.y-r,2*r,2*r);
+  ctx.restore();
+  var s=Math.ceil(r*1.1),x0=Math.round(o.x-s),y0=Math.round(o.y-s),w=2*s,h=2*s;
+  try{var d=bctx.getImageData(x0,y0,w,h),q=ctx.getImageData(x0,y0,w,h);
+   for(var i=0;i<d.data.length;i+=4){if((d.data[i]+d.data[i+1]+d.data[i+2])/3>205){q.data[i]=d.data[i];q.data[i+1]=d.data[i+1];q.data[i+2]=d.data[i+2]}}
+   ctx.putImageData(q,x0,y0)}catch(z){}
+ }
+ function draw(){
+  if(!LV.ready)return;
+  ctx.drawImage(base,0,0,LV.w,LV.h);bctx.drawImage(base,0,0,LV.w,LV.h);
+  var it=l[LV.sel];if(it)LV.eyes.forEach(function(o){lens(it,o)});
+ }
+ ch.onclick=function(ev){var b=ev.target.closest('[data-k]');if(!b)return;LV.sel=+b.dataset.k;paint();draw()};
+ if(bb)bb.onclick=function(ev){var b=ev.target.closest('[data-b]');if(!b||b.dataset.b===LV.brand)return;LV.brand=b.dataset.b;for(var k=0;k<l.length;k++){if(l[k].brand===LV.brand){LV.sel=k;break}}paint();draw()};
+ paint();
+ window.__LV={draw:draw,LV:LV};
 }
 })();
