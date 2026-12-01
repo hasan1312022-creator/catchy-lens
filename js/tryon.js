@@ -3,7 +3,7 @@
 var CL=window.CL,e=CL.esc,A=CL.asset,U=CL.url;
 var FM_URL='https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/';
 var DEF=[['Siri Green','أخضر'],['Siri Blue','أزرق'],['Siri Gray','رمادي'],['Siri Brown','بني'],['Siri Crown Brown','كراون بني'],['Siri Latte','لاتيه'],['Siri Hazy Gray','هيزي رمادي'],['Siri Crown Gray','كراون رمادي'],['Siri Rainbow Blue','رينبو أزرق'],['Siri Crown Green','كراون أخضر']];
-CL.tryonDefaults=function(){return DEF.map(function(d,i){return {name:d[1],en:d[0],img:'img/tryon/siri-'+(i<9?'0':'')+(i+1)+'.webp'}})};
+CL.tryonDefaults=function(){return DEF.map(function(d,i){return {name:d[1],en:d[0],brand:'Siri Eyes',img:'img/tryon/siri-'+(i<9?'0':'')+(i+1)+'.webp'}})};
 function norm(s){return String(s||'').toLowerCase().replace(/\s+/g,' ').trim()}
 var fmP=null;
 function loadFM(){
@@ -15,10 +15,12 @@ var IDX=[[33,246,161,160,159,158,157,173,133,155,154,153,145,144,163,7],[362,398
 CL.tryon={mount:function(x,P,S){
  var items=(S&&S.tryon&&S.tryon.items&&S.tryon.items.length)?S.tryon.items:CL.tryonDefaults();
  items=items.filter(function(i){return i&&i.img});
+ items.forEach(function(it){it.brand=(it.brand&&String(it.brand).trim())||'Siri Eyes'});
+ var BR=[];items.forEach(function(it){if(BR.indexOf(it.brand)<0)BR.push(it.brand)});
  var WA=(S&&S.whatsapp)||'';
  function match(it){
   if(it.variant)return P.filter(function(p){return p.id===+it.variant})[0]||null;
-  if(!it.en)return null;
+  if(!it.en){var nb=norm(it.brand),nn=norm(it.name);return P.filter(function(p){var pb=norm(p.brand+' '+(p.fullName||''));return p.category==='lenses'&&nb&&(pb.indexOf(nb)>-1)&&norm(p.name)===nn})[0]||null}
   var names=[norm(it.name),norm(it.en),norm(String(it.en).replace(/^siri\s+/i,''))];
   return P.filter(function(p){return p.category==='lenses'&&/siri|سيري/i.test(p.brand+' '+(p.fullName||''))&&names.indexOf(norm(p.name))>-1})[0]||null;
  }
@@ -30,18 +32,25 @@ CL.tryon={mount:function(x,P,S){
   +'<div class="tr-zb"><button type="button" id="tr-zin">قرّبي على العين</button><button type="button" id="tr-zout">الوجه كامل</button></div>'
   +'<button type="button" id="tr-lstop" class="btn" hidden style="width:100%;margin-bottom:10px">التقطي الصورة وأوقفي اللايف</button>'
   +'<div class="tr-row"><span>زووم</span><input id="tr-zoom" type="range" min="100" max="500" value="100"></div><div id="tr-msg" role="status"></div>'
-  +'<div class="tr-lens" id="tr-lens"></div>'
-  +'<div class="tr-row"><span>حجم العدسة</span><input id="tr-size" type="range" min="50" max="150" value="100"></div><div class="tr-row"><span>قوة اللون</span><input id="tr-str" type="range" min="40" max="160" value="100"></div>'
-  +'<p class="tr-note">لو العدسة مش مظبوطة على عينك، اسحبي الدايرة لمكان البؤبؤ.</p><div id="tr-buy" class="tr-buy"></div><p class="tr-note">النتيجة تقريبية، واللون بيبان أهدى على العيون الغامقة.</p></div></div>';
+  +'<p class="tr-pick">اختاري البراند وبعدين اللون:</p><div class="tr-brands" id="tr-brands"></div><div class="tr-lens" id="tr-lens"></div>'
+  +'<div class="tr-row"><span>حجم العدسة</span><input id="tr-size" type="range" min="50" max="150" value="100"></div>'
+  +'<p class="tr-note">العدسة بتتثبّت على عينك لوحدها.</p><div id="tr-buy" class="tr-buy"></div><p class="tr-note">النتيجة تقريبية، واللون بيبان أهدى على العيون الغامقة.</p></div></div>';
  var $=function(s){return x.querySelector(s)};
  var cv=$('#tr-cv'),ctx=cv.getContext('2d'),base=document.createElement('canvas'),bctx=base.getContext('2d',{willReadFrequently:true});
  var eyes=[],polys=[null,null],sel=Math.min(1,items.length-1),scale=1,drag=-1,manual=false,ready=false,zoom=1,tx=0,ty=0,pan=null,str=1,live=false,stream=null,fmLive=null,busy=false,alive=true;
  var box=$('#tr-lens');
- box.innerHTML=items.map(function(o,k){return '<button type="button" class="ch'+(k===sel?' on':'')+'" data-k="'+k+'"><img src="'+e(A(o.img))+'" alt="" loading="lazy"><span>'+e(o.name)+'</span></button>'}).join('');
- box.onclick=function(ev){var b=ev.target.closest('[data-k]');if(!b)return;sel=+b.dataset.k;[].forEach.call(box.children,function(c,j){c.classList.toggle('on',j===sel)});draw()};
+ var bbox=$('#tr-brands');
+ function paintBox(){
+  bbox.innerHTML=BR.map(function(b){return '<button type="button" class="'+(b===items[sel].brand?'on':'')+'" data-b="'+e(b)+'">'+e(b)+'</button>'}).join('');
+  bbox.hidden=BR.length<2&&false;
+  box.innerHTML=items.map(function(o,k){return o.brand===items[sel].brand?'<button type="button" class="ch'+(k===sel?' on':'')+'" data-k="'+k+'"><img src="'+e(A(o.img))+'" alt="" loading="lazy"><span>'+e(o.name)+'</span></button>':''}).join('');
+ }
+ paintBox();
+ box.onclick=function(ev){var b=ev.target.closest('[data-k]');if(!b)return;sel=+b.dataset.k;[].forEach.call(box.children,function(c){c.classList.toggle('on',+c.dataset.k===sel)});draw()};
+ bbox.onclick=function(ev){var b=ev.target.closest('[data-b]');if(!b)return;var nb=b.dataset.b;if(items[sel].brand===nb)return;for(var k=0;k<items.length;k++){if(items[k].brand===nb){sel=k;break}}paintBox();draw()};
  function buy(){
   var it=items[sel],p=it&&it.p,h;
-  if(p)h='<div class="tr-pn"><span class="brand">'+e(p.brand)+'</span><b>'+e(p.fullName||p.name)+' — '+e(p.name)+'</b><span class="price">'+CL.money(p.price)+'</span></div><button type="button" class="btn" data-qv="'+p.id+'">أضيفي للسلة</button>';
+  if(p)h='<div class="tr-pn"><span class="brand">'+e(it.brand)+'</span><b>'+e(p.fullName||p.name)+' — '+e(p.name)+'</b><span class="price">'+CL.money(p.price)+'</span></div><a class="btn" href="'+U.product(p)+'">اشتري العدسة دلوقتي</a><button type="button" class="btn alt" data-qv="'+p.id+'">أضيفي للسلة</button>';
   else h='<div class="tr-pn"><b>'+e(it?it.name:'')+'</b><span class="tr-note" style="margin:0">اللون ده لسه مش متاح للطلب من الموقع.</span></div><a class="btn alt" href="'+U.catalog+'">شوفي المنتجات</a>';
   var b=$('#tr-buy');if(b.dataset.k!==String(sel)){b.dataset.k=sel;b.innerHTML=h}
  }
@@ -99,9 +108,9 @@ CL.tryon={mount:function(x,P,S){
    var m=Math.min(1,2000/Math.max(im.width,im.height));
    base.width=cv.width=Math.round(im.width*m);base.height=cv.height=Math.round(im.height*m);
    bctx.drawImage(im,0,0,base.width,base.height);URL.revokeObjectURL(url);
-   show();ready=true;manual=false;scale=1;$('#tr-size').value=100;str=1;$('#tr-str').value=100;
+   show();ready=true;manual=false;scale=1;$('#tr-size').value=100;str=1;
    ctx.drawImage(base,0,0);msg('جاري تحديد العين…');
-   detect().then(function(){msg('تم تحديد العين. جرّبي الألوان.')}).catch(function(){manual=true;guess();msg('اسحبي الدايرتين على بؤبؤ عينك.')}).then(function(){draw();zoom=1;tx=ty=0;$('#tr-zoom').value=100;applyZoom();$('#tr-stage').scrollIntoView({behavior:'smooth'})});
+   detect().then(function(){msg('تم تحديد العين. جرّبي الألوان.')}).catch(function(){eyes=[];polys=[null,null];msg('ما قدرناش نحدد عينك في الصورة. جرّبي صورة أوضح، وشك مواجه للكاميرا والعينين مفتوحين.')}).then(function(){draw();zoom=1;tx=ty=0;$('#tr-zoom').value=100;applyZoom();$('#tr-stage').scrollIntoView({behavior:'smooth'})});
   };
   im.onerror=function(){msg('الصورة دي مش مقروءة، جرّبي صورة تانية.');show()};
   im.src=url;
@@ -115,7 +124,6 @@ CL.tryon={mount:function(x,P,S){
   tx=w/2-mx*z;ty=h/2-my*z;applyZoom()}
  $('#tr-zin').onclick=function(){if(ready)focusEyes(3)};$('#tr-zout').onclick=function(){if(ready)focusEyes(1)};
  $('#tr-zoom').oninput=function(ev){if(!ready)return;var z=ev.target.value/100,w=cv.parentNode.clientWidth,h=cv.clientHeight,cx=(w/2-tx)/zoom,cy=(h/2-ty)/zoom;zoom=z;tx=w/2-cx*z;ty=h/2-cy*z;applyZoom()};
- $('#tr-str').oninput=function(ev){str=ev.target.value/100;draw()};
  $('#tr-size').oninput=function(ev){scale=ev.target.value/100;draw()};
  $('#tr-cam').onchange=function(ev){load(ev.target.files[0]);ev.target.value=''};
  $('#tr-up').onchange=function(ev){load(ev.target.files[0]);ev.target.value=''};
@@ -150,12 +158,8 @@ CL.tryon={mount:function(x,P,S){
   msg('تم التقاط الصورة. جرّبي الألوان أو قرّبي على العين.');if(eyes.length===2)draw()}
  $('#tr-liveb').onclick=startLive;$('#tr-lstop').onclick=stopLive;
  function pos(ev){var r=cv.getBoundingClientRect();return[(ev.clientX-r.left)*cv.width/r.width,(ev.clientY-r.top)*cv.height/r.height]}
- cv.addEventListener('pointerdown',function(ev){if(!ready||live)return;var p=pos(ev),px=p[0],py=p[1];
-  var b=0,bd=1e9;eyes.forEach(function(o,i){var d=Math.hypot(o.x-px,o.y-py);if(d<bd){bd=d;b=i}});
-  if(bd>cv.width*.18){if(zoom>1){pan={x:ev.clientX,y:ev.clientY,tx:tx,ty:ty};cv.setPointerCapture(ev.pointerId)}return}
-  drag=b;if(!manual){manual=true;msg('اسحبي الدايرة لمكان البؤبؤ.')}
-  cv.setPointerCapture(ev.pointerId);draw()});
- cv.addEventListener('pointermove',function(ev){if(pan){tx=pan.tx+ev.clientX-pan.x;ty=pan.ty+ev.clientY-pan.y;applyZoom();return}if(drag<0)return;var p=pos(ev);eyes[drag].x=p[0];eyes[drag].y=p[1];draw()});
+ cv.addEventListener('pointerdown',function(ev){if(!ready||live||zoom<=1)return;pan={x:ev.clientX,y:ev.clientY,tx:tx,ty:ty};cv.setPointerCapture(ev.pointerId)});
+ cv.addEventListener('pointermove',function(ev){if(!pan)return;tx=pan.tx+ev.clientX-pan.x;ty=pan.ty+ev.clientY-pan.y;applyZoom()});
  ['pointerup','pointercancel'].forEach(function(t){cv.addEventListener(t,function(){drag=-1;pan=null})});
  window.addEventListener('pagehide',function(){alive=false;live=false;if(stream)stream.getTracks().forEach(function(t){t.stop()})});
 }};
