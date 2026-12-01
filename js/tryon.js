@@ -18,11 +18,22 @@ CL.tryon={mount:function(x,P,S){
  items.forEach(function(it){it.brand=(it.brand&&String(it.brand).trim())||'Siri Eyes'});
  var BR=[];items.forEach(function(it){if(BR.indexOf(it.brand)<0)BR.push(it.brand)});
  var WA=(S&&S.whatsapp)||'';
+ function isSiri(t){return /siri|سيري|سيرى/i.test(t)}
+ function strip(t){return norm(t).replace(/^(siri|سيري|سيرى)(\s+(eyes|ايز|آيز|إيز))?\s*/i,'').trim()}
  function match(it){
   if(it.variant)return P.filter(function(p){return p.id===+it.variant})[0]||null;
-  if(!it.en){var nb=norm(it.brand),nn=norm(it.name);return P.filter(function(p){var pb=norm(p.brand+' '+(p.fullName||''));return p.category==='lenses'&&nb&&(pb.indexOf(nb)>-1)&&norm(p.name)===nn})[0]||null}
-  var names=[norm(it.name),norm(it.en),norm(String(it.en).replace(/^siri\s+/i,''))];
-  return P.filter(function(p){return p.category==='lenses'&&/siri|سيري/i.test(p.brand+' '+(p.fullName||''))&&names.indexOf(norm(p.name))>-1})[0]||null;
+  var enAr={};DEF.forEach(function(d){enAr[norm(d[1])]=norm(d[0]);enAr[norm(d[0])]=norm(d[1])});
+  var cand=[norm(it.name),norm(it.en||'')];cand.push(enAr[cand[0]]||'');cand.push(enAr[cand[1]]||'');
+  var cs=cand.filter(Boolean),cs2=cs.map(strip);
+  var siri=isSiri(it.brand)||isSiri(it.en||'');
+  var nb=norm(it.brand);
+  return P.filter(function(p){
+   if(p.category!=='lenses')return false;
+   var pb=norm(p.brand+' '+(p.fullName||''));
+   if(siri?!isSiri(pb):!(nb&&(pb.indexOf(nb)>-1||nb.indexOf(norm(p.brand))>-1&&norm(p.brand))))return false;
+   var pn=norm(p.name),ps=strip(p.name);
+   return cs.indexOf(pn)>-1||cs2.indexOf(ps)>-1||cs.indexOf(ps)>-1;
+  })[0]||null;
  }
  items.forEach(function(it){it.p=match(it);it.i=new Image();it.i.crossOrigin='anonymous';it.i.onload=function(){if(ready)draw()};it.i.src=A(it.img)});
  x.innerHTML='<h1>جرّبي اللون</h1><p class="lead">شوفي اللون على عينك قبل ما تطلبي.</p>'
