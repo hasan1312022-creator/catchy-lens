@@ -61,7 +61,7 @@ function buy(){
  }else if(lens){h+='<p class="note">'+(P.brandType==='both'?'اللون ده متاح بلانو (بدون قوة نظر) فقط حاليًا.':'العدسة دي بلانو فقط (بدون قوة نظر).')+'</p>'}
  h+='<div class="qty"><span>الكمية</span><div dir="ltr"><button type="button" data-q="-1" aria-label="أقل">−</button><output id="qty">1</output><button type="button" data-q="1" aria-label="أكتر">+</button></div></div>'
   +(lens&&P.powerType==='both'?'<p class="note" id="pcur"></p>':'')+'<p class="err" id="perr" role="alert" hidden></p>'
-  +(lens&&CL.try.has(P)?'<a class="btn alt trybtn" href="'+CL.try.url(P)+'">'+I('eye')+' جرّبيها على عينك</a>':'')+'<button type="button" class="btn buybtn" id="addmain" data-pdp-add'+(out?' disabled':'')+'>'+(out?'نفد المخزون':'أضيفي للسلة')+'</button>'+'<a class="btn alt sharewa" target="_blank" rel="noopener" data-share href="https://wa.me/?text='+encodeURIComponent(P.brand+' — '+P.name+' من Catchy Lens\n'+location.href.split('#')[0])+'">'+I('chat')+' شاركي على واتساب</a></div>';
+  +'<button type="button" class="btn alt sharebtn" data-share>'+I('share')+' شاركي المنتج</button>'+(lens&&CL.try.has(P)?'<a class="btn alt trybtn" href="'+CL.try.url(P)+'">'+I('eye')+' جرّبيها على عينك</a>':'')+'<button type="button" class="btn buybtn" id="addmain" data-pdp-add'+(out?' disabled':'')+'>'+(out?'نفد المخزون':'أضيفي للسلة')+'</button>'+'<a class="btn alt sharewa" target="_blank" rel="noopener" data-share href="https://wa.me/?text='+encodeURIComponent(P.brand+' — '+P.name+' من Catchy Lens\n'+location.href.split('#')[0])+'">'+I('chat')+' شاركي على واتساب</a></div>';
  return h;
 }
 function details(){
@@ -116,6 +116,11 @@ function bind(){
   if(t.closest('[data-gopen]')){openLB();return}
   if(t.closest('[data-help]')){ev.preventDefault();helpModal();return}
   var q=t.closest('.buy [data-q]');if(q){var o=document.getElementById('qty');o.textContent=Math.max(1,Math.min(10,(+o.textContent)+(+q.dataset.q)));return}
+  if(t.closest('[data-share]')){
+   var su=new URL('share/'+P.slug+'.html',location.href).href,tt=(P.name||'')+' - '+(P.brand||'')+' | Catchy Lens';
+   if(navigator.share){navigator.share({title:tt,text:tt,url:su}).catch(function(){})}
+   else{window.open('https://wa.me/?text='+encodeURIComponent(tt+'\n'+su),'_blank','noopener')}
+   return}
   if(t.closest('[data-pdp-add]')&&!t.closest('[disabled]'))add();
  });
  document.addEventListener('change',function(ev){if(ev.target.id==='same'){var L=document.getElementById('pl');L.disabled=ev.target.checked;if(ev.target.checked)L.value=value('pr')}if(ev.target.id==='pr'&&document.getElementById('same').checked)document.getElementById('pl').value=value('pr');if(ev.target.id==='pr'||ev.target.id==='pl'||ev.target.id==='same')curPrice()});
