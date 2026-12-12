@@ -419,3 +419,17 @@ body.tinted .stickybar{border-top:3px solid var(--tint-d)}
 
 .cp-ok{background:#e9f3ea;color:#2f6a44}.cp-bad{background:#fbeaee;color:#963a54}
 #cpst:empty{display:none}
+#toast .tk{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#8fd1a4;color:#1d3a28;font-size:13px;margin-inline-end:8px;vertical-align:middle}#toast .tl{margin-inline-start:12px;color:#f1cfe9;text-decoration:underline;text-underline-offset:4px;font-size:15px}#toast.up{bottom:84px}#toast.cartmsg{box-shadow:0 8px 30px #381a3055}
+.count.bump{animation:cbump .5s ease}@keyframes cbump{30%{transform:scale(1.5)}100%{transform:none}}
+.pwhelp{display:flex;flex-direction:column;gap:4px}.pwhelp a{text-decoration:underline;text-underline-offset:4px;color:#7b3f78}.pwav{color:#381a30}
+.qsw{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:14px;margin:10px 0 18px}.qsw-b{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 4px;border:1px solid #e3d4df;border-radius:16px;background:#fff}.qsw-b:hover,.qsw-b:focus-visible{border-color:#8b5a82;background:#f5eff5}.qsw-c{width:64px;height:64px;border-radius:50%;object-fit:cover;display:grid;place-items:center;font-size:26px}.qsw-c.any{background:#f1e6f0}.qsw-b b{font-weight:500;font-size:15px}
+@media(max-width:800px){
+.floaters a.fl{display:none}
+.floaters,.as-launch,.wheel-launcher{transition:opacity .25s ease,transform .25s ease}
+.fl-hide .floaters,.fl-hide .as-launch,.fl-hide .wheel-launcher{opacity:0;transform:translateY(18px);pointer-events:none}
+.floaters .wa,.as-launch{width:40px;height:40px;opacity:.92}
+.floaters{bottom:14px}.as-launch{bottom:14px}
+.has-buy .floaters,.has-buy .as-launch{bottom:84px}
+}
+#toast{display:block;left:16px;right:16px;bottom:20px;transform:translateY(10px);max-width:none;width:auto;border-radius:16px;z-index:200}#toast.show{opacity:1;transform:none}#toast.up{bottom:84px}
+@media(min-width:801px){#toast{left:50%;right:auto;transform:translate(-50%,10px);min-width:260px}#toast.show{transform:translate(-50%,0)}}
