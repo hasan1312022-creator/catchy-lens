@@ -23,3 +23,14 @@
     last=y;clearTimeout(t);t=setTimeout(function(){de.classList.remove('fl-hide')},900)
   },{passive:true});
 })();
+/* شريط أعلى الصفحة: بيبدّل الرسايل (شحن مجاني / خصم / دفع عند الاستلام) */
+(function(){
+  function go(){
+    var el=document.querySelector('.top .tm');if(!el||el._r)return;el._r=1;
+    var m=[];try{m=JSON.parse(el.getAttribute('data-msgs')||'[]')}catch(x){}
+    if(m.length<2)return;var i=0;
+    if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    setInterval(function(){el.classList.add('out');setTimeout(function(){i=(i+1)%m.length;el.textContent=m[i];el.classList.remove('out')},350)},4200);
+  }
+  var n=0,t=setInterval(function(){go();if(document.querySelector('.top .tm')||++n>40)clearInterval(t)},250);
+})();

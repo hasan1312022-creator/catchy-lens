@@ -5,6 +5,10 @@ var MSG={power_out:'درجة القوة المطلوبة مش متاحة حال�
 var S={},P=[],Z=[],O=[],busy=false;
 /* ===== الكوبون في السلة: بيتفحص من السيرفر ويتحسب فورًا (نفس قواعد تأكيد الطلب) ===== */
 var CP=null,cpSeq=0,cpTimer=null;
+function sug(){
+ var by={},ord=[],out=[];(P||[]).filter(function(p){return p.state!=='out'}).forEach(function(p){var b=p.brand||'';if(!by[b]){by[b]=[];ord.push(b)}by[b].push(p)});
+ var more=true;while(out.length<4&&more){more=false;ord.forEach(function(b){if(out.length<4&&by[b].length){out.push(by[b].shift());more=true}})}
+ return out.length?'<section class="cart-sug"><h2>يمكن يعجبك</h2><div class="products">'+out.map(CL.ui.card).join('')+'</div></section>':''}
 function cpDisc(){
  if(!CP||!CP.ok)return 0;var base=subtotal()-evl().disc;
  if(CP.kind==='percent')return Math.round(base*Math.min(+CP.value,100)/100);
@@ -81,7 +85,7 @@ function freebar(){
 function render(){
  var a=document.getElementById('app'),L=lines(),n=L.length;
  var head=CL.ui.header(),foot=CL.ui.footer();
- if(!n){a.innerHTML=head+'<main id="main" class="wrap"><div class="section-empty">'+I('bag')+'<h1 style="font-size:26px;margin:6px 0">السلة فاضية</h1><h3>لسه ما ضفتيش حاجة</h3><a class="btn" href="'+U.catalog+'">تصفحي المنتجات</a></div></main>'+foot;CL.ui.bind();return}
+ if(!n){a.innerHTML=head+'<main id="main" class="wrap"><div class="section-empty">'+I('bag')+'<h1 style="font-size:26px;margin:6px 0">السلة فاضية</h1><h3>لسه ما ضفتيش حاجة</h3><a class="btn" href="'+U.catalog+'">تصفحي المنتجات</a></div>'+sug()+'</main>'+foot;CL.ui.bind();return}
  var okAny=L.some(function(x){return x.ok});
  a.innerHTML=head+'<main id="main" class="wrap cartpage"><h1 style="font-size:28px">السلة</h1>'+'<div id="fb">'+freebar()+'</div><div class="cartgrid"><section aria-label="المنتجات"><ul class="ci-list">'+L.map(item).join('')+'</ul></section>'
   +'<aside class="checkout"><h2 style="font-size:22px;margin:0 0 10px">بيانات التوصيل</h2><form id="co" novalidate autocomplete="on">'

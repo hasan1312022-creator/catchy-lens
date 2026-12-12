@@ -21,7 +21,9 @@ CL.tryon={mount:function(x,P,S){
  function match(it){return CL.try.match(it,P)}
  items.forEach(function(it){it.p=match(it);it.i=new Image();it.i.crossOrigin='anonymous';it.i.onload=function(){if(ready)draw()};it.i.src=A(it.img)});
  x.innerHTML='<h1>جرّبي اللون</h1><p class="lead">شوفي اللون على عينك قبل ما تطلبي.</p>'
-  +'<div class="tr-card"><div class="tr-btns"><label class="btn">افتحي الكاميرا<input id="tr-cam" type="file" accept="image/*" capture="user" hidden></label><label class="btn alt">ارفعي صورة<input id="tr-up" type="file" accept="image/*" hidden></label></div>'
+  +'<ol class="tr-how"><li>صوّري نفسك أو ارفعي صورة واضحة لوشّك</li><li>اختاري اللون من الألوان تحت</li><li>شوفي الشكل على عينك وقرّبي عليها</li></ol>'
+  +'<section class="tr-avail"><h2>الألوان المتاحة للتجربة</h2><p>التجربة شغالة على ألوان '+e(BR.join(' و '))+' دلوقتي، وهنزوّد ألوان تانية قريب.</p><div class="tr-dots">'+items.map(function(it){return '<span><img src="'+A(it.img)+'" alt="" loading="lazy">'+e(it.name||it.en||'')+'</span>'}).join('')+'</div></section>'
+  +'<div class="tr-card"><div class="tr-btns"><label class="btn">📷 صوّري بالكاميرا<input id="tr-cam" type="file" accept="image/*" capture="user" hidden></label><label class="btn alt">🖼️ ارفعي صورة<input id="tr-up" type="file" accept="image/*" hidden></label></div>'
   +'<button type="button" id="tr-liveb" class="btn" style="width:100%;margin-top:10px">تجربة لايف بالكاميرا</button><p class="tr-note">الصورة والفيديو بيفضلوا على موبايلك ومش بيتبعتوا لأي مكان.</p></div>'
   +'<div id="tr-stage" hidden><div class="tr-card"><div class="tr-cvw"><canvas id="tr-cv" width="800" height="1000"></canvas></div>'
   +'<div class="tr-zb"><button type="button" id="tr-zin">قرّبي على العين</button><button type="button" id="tr-zout">الوجه كامل</button></div>'

@@ -9,7 +9,7 @@ Promise.all([CL.data.catalog(),CL.data.settings(),CL.data.content()]).then(funct
 
 function S_home(S){return S&&S.home||null}
 function br(t){return e(t).replace(/\n/g,'<br>')}
-function fixHref(x){if(x&&x.href==='offers'&&/اكتشفي المجموعة|إكسسوار|اكسسوار|تفاصيل صغيرة/.test((x.cta||'')+(x.title||'')+(x.sub||'')))x.href='accessories';return x}
+function fixHref(x){if(x&&x.image&&/lens-quiz\.webp$/.test(x.image))x.image=x.image.replace('lens-quiz.webp','lens-quiz-colors.webp');if(x&&x.href==='offers'&&/اكتشفي المجموعة|إكسسوار|اكسسوار|تفاصيل صغيرة/.test((x.cta||'')+(x.title||'')+(x.sub||'')))x.href='accessories';return x}
 function merge(C,H){
  C=Object.assign({},C);C.show={};
  if(!H)return C;
@@ -90,7 +90,7 @@ function home(P,C,S){
  +(top.length?'<section class="section">'+title('الأكثر طلبًا','catalog')+grid(top)+'</section>':'')
  +(C.show.film===false||!(C.film&&C.film.video)?'':'<section class="section film-sec"><div class="film"><video class="film-v" src="'+e(f.video)+'" poster="'+e(f.cover||'')+'" muted loop playsinline preload="metadata" disablepictureinpicture aria-label="عالم Catchy Lens"></video></div></section>')
  +banner(C.quiz)+banner(C.offers,'alt')
- +(neu.length?'<section class="section">'+title('وصل حديثًا','catalog')+grid(neu)+'</section>':'')
+ +(((S&&S.home&&S.home.reviews)||C.reviews||[]).filter(function(r){return r&&r.text}).length?'<section class="section">'+title('آراء زبايننا')+'<div class="reviews">'+((S&&S.home&&S.home.reviews)||C.reviews).filter(function(r){return r&&r.text}).slice(0,6).map(function(r){return '<figure class="rv" style="margin:0"><div class="st" aria-label="'+(+r.stars||5)+' من 5">'+'★★★★★'.slice(0,Math.max(1,Math.min(5,+r.stars||5)))+'</div><p>'+e(r.text)+'</p><small>'+e(r.name||'')+(r.city?' · '+e(r.city):'')+'</small></figure>'}).join('')+'</div></section>':'')+(neu.length?'<section class="section">'+title('وصل حديثًا','catalog')+grid(neu)+'</section>':'')
  +banner(C.arrivals)
  +(C.show.moments===false||!(C.moments&&C.moments.some(function(m){return m.url}))?'':'<section class="section">'+title('Catchy Moments')+(C.moments&&C.moments.length?'<div class="moments">'+C.moments.map(function(m,i){return '<a href="'+e(m.url||'#')+'" aria-label="لحظة من كاتشي '+(i+1)+'">'+img(m.image,'لحظة من كاتشي '+(i+1),' loading="lazy" decoding="async"')+'</a>'}).join('')+'</div>':'')+'</section>')
  +'</div>';
