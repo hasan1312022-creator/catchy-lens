@@ -6,6 +6,20 @@ var AV=[['in','متوفر'],['low','كمية قليلة'],['pre','بالطلب']
 var TYPE=[['plano','بلانو'],['both','بلانو وباور']];
 var ARR=['brand','color','type','dur','avail'];
 var P=[],S={},st,CATL;
+/* ===== بحث ذكي: يشمل الاسم واللون والماركة ويفهم المرادفات (رمادي/جراي/gray ...) ===== */
+function nz(t){return String(t==null?'':t).toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^a-z0-9\u0600-\u06FF\s]/g,' ').replace(/\s+/g,' ').trim()}
+function wd(t){return nz(t).split(' ').filter(Boolean).map(function(w){return w.length>3&&w.indexOf('ال')===0?w.slice(2):w})}
+var SYN=[['gray','grey','جراي','رمادي','رماد','رصاصي'],['hazel','honey','هازل','هيزل','عسلي','عسل','هني'],['green','جرين','اخضر','خضر'],['blue','بلو','ازرق','زرق'],['brown','براون','بني','قهوه','قهوي'],['lilac','purple','violet','lavender','ليلك','ليلاك','بنفسج','موف','لافندر'],['cocoa','cacao','choco','كاكاو','كوكو','شوكولا','شوكلا']].map(function(g){return g.map(nz)});
+function hasTerm(words,t){return words.some(function(w){return w===t||(t.length>=3&&w.indexOf(t)>-1)})}
+function hay(p){
+ if(p._h)return p._h;
+ var lab=(S.colorLabels||{})[p.color]||'',w=wd([p.name,p.fullName,p.brand,p.color,lab].join(' ')),extra=[];
+ SYN.forEach(function(g){if(g.some(function(t){return hasTerm(w,t)}))extra=extra.concat(g)});
+ return p._h=' '+w.concat(extra).join(' ')+' ';
+}
+function matchQ(p,q){var h=hay(p);return q.every(function(t){return h.indexOf(t)>-1})}
+var RANK={in:0,low:0,pre:0,out:1};
+function availFirst(l){return l.map(function(p,i){return [p,i]}).sort(function(a,b){return ((RANK[a[0].state]!=null?RANK[a[0].state]:0)-(RANK[b[0].state]!=null?RANK[b[0].state]:0))||(a[1]-b[1])}).map(function(x){return x[0]})}
 function parse(){
  var q=new URLSearchParams(CL.qs()),o={brand:[],color:[],type:[],dur:[],avail:[],minp:'',maxp:'',q:'',sort:'rec',n:PAGE,category:'',focus:q.get('focus')||''};
  ARR.forEach(function(k){o[k]=q.getAll(k).filter(Boolean)});
@@ -23,21 +37,21 @@ function sync(){
 function has(k,v){return st[k].indexOf(v)>-1}
 function inCat(){return P.filter(function(p){return !st.category||p.category===st.category})}
 function filtered(){
- var q=st.q.trim().toLowerCase(),mn=parseFloat(st.minp),mx=parseFloat(st.maxp);
+ var q=wd(st.q),mn=parseFloat(st.minp),mx=parseFloat(st.maxp);
  var l=inCat().filter(function(p){
   if(st.brand.length&&st.brand.indexOf(p.brand)<0)return false;
   if(st.color.length&&st.color.indexOf(p.color)<0)return false;
   if(st.dur.length&&st.dur.indexOf(p.duration)<0)return false;
   if(st.avail.length&&st.avail.indexOf(p.state)<0)return false;
   if(st.type.length&&st.type.indexOf(p.brandType||p.powerType)<0)return false;
-  if(q&&(p.name+' '+p.brand).toLowerCase().indexOf(q)<0)return false;
+  if(q.length&&!matchQ(p,q))return false;
   if(!isNaN(mn)&&(p.price==null||p.price<mn))return false;
   if(!isNaN(mx)&&(p.price==null||p.price>mx))return false;
   return true});
  if(st.sort==='new')l=l.slice().sort(function(a,b){return b.id-a.id});
  if(st.sort==='plow')l=l.slice().sort(function(a,b){return (a.price==null)-(b.price==null)||a.price-b.price});
  if(st.sort==='phigh')l=l.slice().sort(function(a,b){return (a.price==null)-(b.price==null)||b.price-a.price});
- return l;
+ return availFirst(l);
 }
 function uniq(f){var o=[];inCat().forEach(function(p){var v=f(p);if(v&&o.indexOf(v)<0)o.push(v)});return o}
 function group(title,key,opts){
@@ -80,7 +94,7 @@ function paint(keepFocus){
 function page(){
  var priced=P.some(function(p){return p.price!=null});
  return '<div class="wrap catalog"><h1 class="cat-title">'+CAT[st.category]+'</h1>'
-  +'<div class="toolbar"><button type="button" class="btn alt" data-open-filters>فلتر <span class="n"></span></button><label class="search"><span class="sr">ابحثي بالاسم</span><input type="search" id="q" placeholder="ابحثي بالاسم أو الماركة" value="'+e(st.q)+'"></label><label class="sort"><span>الترتيب</span><select id="sort"><option value="rec">المقترحة</option><option value="new">الأحدث</option>'+(priced?'<option value="plow">السعر: الأقل</option><option value="phigh">السعر: الأعلى</option>':'')+'</select></label></div>'
+  +'<div class="toolbar"><button type="button" class="btn alt" data-open-filters>فلتر <span class="n"></span></button><label class="search"><span class="sr">ابحثي بالاسم أو اللون أو الماركة</span><input type="search" id="q" placeholder="ابحثي بالاسم أو اللون أو الماركة" value="'+e(st.q)+'"></label><label class="sort"><span>الترتيب</span><select id="sort"><option value="rec">المقترحة</option><option value="new">الأحدث</option>'+(priced?'<option value="plow">السعر: الأقل</option><option value="phigh">السعر: الأعلى</option>':'')+'</select></label></div>'
   +'<div class="meta"><span id="count"></span><span id="live" class="sr" aria-live="polite"></span></div><div id="chips"></div>'
   +'<div class="shop">'+filters()+'<div id="results"></div></div></div>';
 }

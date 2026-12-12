@@ -59,6 +59,7 @@ CL.data={
   var c=CL.config;payload.action='order';
   return fetch(c.fnUrl,{method:'POST',headers:{'Content-Type':'application/json',apikey:c.anonKey,Authorization:'Bearer '+c.anonKey},body:JSON.stringify(payload)}).then(function(r){return r.json()});
  },
+ coupon:function(code,phone,sub){return post('/rest/v1/rpc/store_coupon_check',{p_code:code,p_phone:phone||'',p_sub:sub||0})},
  track:function(id,phone){
   var c=CL.config;
   return fetch(c.fnUrl,{method:'POST',headers:{'Content-Type':'application/json',apikey:c.anonKey,Authorization:'Bearer '+c.anonKey},body:JSON.stringify({action:'track',order:id,phone:phone})}).then(function(r){return r.json()});

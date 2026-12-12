@@ -9,11 +9,12 @@ Promise.all([CL.data.catalog(),CL.data.settings(),CL.data.content()]).then(funct
 
 function S_home(S){return S&&S.home||null}
 function br(t){return e(t).replace(/\n/g,'<br>')}
+function fixHref(x){if(x&&x.href==='offers'&&/اكتشفي المجموعة|إكسسوار|اكسسوار|تفاصيل صغيرة/.test((x.cta||'')+(x.title||'')+(x.sub||'')))x.href='accessories';return x}
 function merge(C,H){
  C=Object.assign({},C);C.show={};
  if(!H)return C;
- if(H.slides&&H.slides.length){var sl=H.slides.filter(function(x){return x.on!==false&&x.desktop});if(sl.length)C.heroSlides=sl.map(function(x){return {desktop:x.desktop,mobile:x.mobile||'',alt:x.title||'',title:br(x.title||''),sub:x.sub||'',cta:x.cta||'اكتشفي',href:x.href||'catalog'}})}
- ['quiz','offers','arrivals'].forEach(function(k){var b=H[k];if(!b)return;if(b.on===false){C[k]=null;return}var o=Object.assign({},C[k]||{});if(b.title)o.title=b.title;if(b.cta)o.cta=b.cta;if(b.href)o.href=b.href;if(b.desktop){o.desktop=b.desktop;o.image=b.desktop;o.mobile=b.mobile||''}C[k]=o});
+ if(H.slides&&H.slides.length){var sl=H.slides.filter(function(x){return x.on!==false&&x.desktop});if(sl.length)C.heroSlides=sl.map(function(x){return fixHref({desktop:x.desktop,mobile:x.mobile||'',alt:x.title||'',title:br(x.title||''),sub:x.sub||'',cta:x.cta||'اكتشفي',href:x.href||'catalog'})})}
+ ['quiz','offers','arrivals'].forEach(function(k){var b=H[k];if(!b)return;if(b.on===false){C[k]=null;return}var o=Object.assign({},C[k]||{});if(b.title)o.title=b.title;if(b.cta)o.cta=b.cta;if(b.href)o.href=b.href;if(b.desktop){o.desktop=b.desktop;o.image=b.desktop;o.mobile=b.mobile||''}C[k]=fixHref(o)});
  if(H.film){C.film=Object.assign({},C.film,{cover:H.film.cover||(C.film||{}).cover,url:H.film.url||null,video:H.film.video||null})}
  if(H.moments&&H.moments.length)C.moments=H.moments.filter(function(m){return m.image});
  C.show=H.show||{};
@@ -68,7 +69,16 @@ function filmPlay(){
  if(!('IntersectionObserver' in window)){go();return}
  new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting)go();else v.pause()})},{threshold:.35}).observe(v);
 }
+function pickMix(list,n,skip){
+ var by={},order=[],out=[];
+ list.forEach(function(p){if(skip&&skip.indexOf(p.id)>-1)return;var b=p.brand||'';if(!by[b]){by[b]=[];order.push(b)}by[b].push(p)});
+ while(out.length<n){var moved=false;order.forEach(function(b){if(out.length<n&&by[b].length){out.push(by[b].shift());moved=true}});if(!moved)break}
+ return out;
+}
 function home(P,C,S){
+ var AVP=P.filter(function(p){return p.state!=='out'});
+ var top=pickMix(AVP,4),topIds=top.map(function(p){return p.id});
+ var neu=pickMix(AVP.slice().sort(function(a,b){return (+b.id||0)-(+a.id||0)}),4,topIds);
  var BL=CL.brandList(P,S),BTOP=BL.slice(0,6);
  var f=C.film||{};
  var cats=[['lenses','العدسات','lenses'],['care','محاليل وتعقيم','care'],['accessories','الإكسسوارات','accessories']];
@@ -77,10 +87,10 @@ function home(P,C,S){
 +liveSec()
  +'<section class="section">'+(BTOP.length?CL.brandTiles(BTOP)+(BL.length>6?'<p class="bt-more"><a class="btn alt" href="'+U.brands+'">مشاهدة المزيد من الماركات</a></p>':''):'')+'<div class="categories">'+cats.map(function(c){return '<a class="category" href="'+link(c[2])+'">'+img('img/category-'+c[0]+'.svg','')+c[1]+'</a>'}).join('')+'</div></section>'
  +(C.show.colors===false?'':'<section class="section">'+title('كل لون... حكاية')+'<div class="colors">'+C.colors.map(function(c){return '<a href="'+U.catalog+'?color='+e(c.id)+'">'+img(c.image,c.label,' loading="lazy" decoding="async"')+e(c.label)+'</a>'}).join('')+'</div></section>')
- +'<section class="section">'+title('الأكثر طلبًا','catalog')+grid(P.slice(0,4))+'</section>'
+ +(top.length?'<section class="section">'+title('الأكثر طلبًا','catalog')+grid(top)+'</section>':'')
  +(C.show.film===false||!(C.film&&C.film.video)?'':'<section class="section film-sec"><div class="film"><video class="film-v" src="'+e(f.video)+'" poster="'+e(f.cover||'')+'" muted loop playsinline preload="metadata" disablepictureinpicture aria-label="عالم Catchy Lens"></video></div></section>')
  +banner(C.quiz)+banner(C.offers,'alt')
- +'<section class="section">'+title('وصل حديثًا','catalog')+grid(P.slice(4,8))+'</section>'
+ +(neu.length?'<section class="section">'+title('وصل حديثًا','catalog')+grid(neu)+'</section>':'')
  +banner(C.arrivals)
  +(C.show.moments===false||!(C.moments&&C.moments.some(function(m){return m.url}))?'':'<section class="section">'+title('Catchy Moments')+(C.moments&&C.moments.length?'<div class="moments">'+C.moments.map(function(m,i){return '<a href="'+e(m.url||'#')+'" aria-label="لحظة من كاتشي '+(i+1)+'">'+img(m.image,'لحظة من كاتشي '+(i+1),' loading="lazy" decoding="async"')+'</a>'}).join('')+'</div>':'')+'</section>')
  +'</div>';
