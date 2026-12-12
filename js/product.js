@@ -61,7 +61,7 @@ function buy(){
  }else if(lens){h+='<p class="note">'+(P.brandType==='both'?'اللون ده متاح بلانو (بدون قوة نظر) فقط حاليًا.':'العدسة دي بلانو فقط (بدون قوة نظر).')+'</p>'}
  h+='<div class="qty"><span>الكمية</span><div dir="ltr"><button type="button" data-q="-1" aria-label="أقل">−</button><output id="qty">1</output><button type="button" data-q="1" aria-label="أكتر">+</button></div></div>'
   +(lens&&P.powerType==='both'?'<p class="note" id="pcur"></p>':'')+'<p class="err" id="perr" role="alert" hidden></p>'
-  +'<button type="button" class="btn alt sharebtn" data-share>'+I('share')+' شاركي المنتج</button>'+(lens&&CL.try.has(P)?'<a class="btn alt trybtn" href="'+CL.try.url(P)+'">'+I('eye')+' جرّبيها على عينك</a>':'')+'<button type="button" class="btn buybtn" id="addmain" data-pdp-add'+(out?' disabled':'')+'>'+(out?'نفد المخزون':'أضيفي للسلة')+'</button>'+'<a class="btn alt sharewa" target="_blank" rel="noopener" data-share href="https://wa.me/?text='+encodeURIComponent(P.brand+' — '+P.name+' من Catchy Lens\n'+location.href.split('#')[0])+'">'+I('chat')+' شاركي على واتساب</a></div>';
+  +(lens&&CL.try.has(P)?'<a class="btn alt trybtn" href="'+CL.try.url(P)+'">'+I('eye')+' جرّبيها على عينك</a>':'')+'<button type="button" class="btn buybtn" id="addmain" data-pdp-add'+(out?' disabled':'')+'>'+(out?'نفد المخزون':'أضيفي للسلة')+'</button>'+'<button type="button" class="sharelink" data-share>'+I('share')+' شاركي المنتج</button></div>';
  return h;
 }
 function details(){
@@ -70,7 +70,7 @@ function details(){
  if(P.duration&&DUR[P.duration])specs.push(['مدة الاستخدام',DUR[P.duration]]);
  if(P.category==='lenses'&&P.powerType)specs.push(['النوع',CL.typeLabel(P)]);
  var t='<table class="specs"><tbody>'+specs.map(function(r){return '<tr><th scope="row">'+e(r[0])+'</th><td>'+e(r[1])+'</td></tr>'}).join('')+'</tbody></table>';
- var d=P.desc?'<p>'+e(P.desc)+'</p>':'<p class="muted">وصف المنتج هيظهر هنا بعد إضافته.</p>';
+ var d=P.desc?'<p>'+e(P.desc)+'</p>':'';
  return '<div class="acc"><details open><summary>تفاصيل المنتج</summary><div class="acc-body">'+d+t+'</div></details>'
   +'<details><summary>الشحن والاسترجاع</summary><div class="acc-body">'+(S.shippingText?'<p>'+e(S.shippingText)+'</p>':'<p class="muted">سياسة الشحن والاسترجاع المعتمدة هتظهر هنا.</p>')+'<p><a class="textlink" href="'+U.shipping+'">الشحن</a> · <a class="textlink" href="'+U.returns+'">الاستبدال والاسترجاع</a></p></div></details>'
   +'<details><summary>التقييمات</summary><div class="acc-body"><p class="muted">لسه مفيش تقييمات للمنتج ده.</p></div></details></div>';
@@ -88,7 +88,7 @@ function jsonld(){
  var s=document.createElement('script');s.type='application/ld+json';s.textContent=JSON.stringify(o);document.head.appendChild(s);
 }
 function page(){
- return '<div class="wrap has-bar">'+CL.ui.trust()+'<nav class="crumbs" aria-label="مسار الصفحة"><a href="'+U.home+'">الرئيسية</a> › <a href="'+U.catalog+'?category='+e(P.category)+'">'+e(CATN[P.category]||'المنتجات')+'</a> › <span aria-current="page">'+e(P.name)+'</span></nav><div class="pdp">'+gallery()+buy()+'</div>'+details()+related()+'</div><div class="stickybar" id="sticky" aria-hidden="true"><div><span class="price">'+CL.money(P.price)+'</span></div><button type="button" class="btn" data-pdp-add'+(P.state==='out'?' disabled':'')+' tabindex="-1">'+(P.state==='out'?'نفد المخزون':'أضيفي للسلة')+'</button></div>';
+ return '<div class="wrap has-bar">'+'<nav class="crumbs" aria-label="مسار الصفحة"><a href="'+U.home+'">الرئيسية</a> › <a href="'+U.catalog+'?category='+e(P.category)+'">'+e(CATN[P.category]||'المنتجات')+'</a> › <span aria-current="page">'+e(P.name)+'</span></nav><div class="pdp">'+gallery()+buy()+'</div>'+details()+related()+'</div><div class="stickybar" id="sticky" aria-hidden="true"><div><span class="price">'+CL.money(P.price)+'</span></div><button type="button" class="btn" data-pdp-add'+(P.state==='out'?' disabled':'')+' tabindex="-1">'+(P.state==='out'?'نفد المخزون':'أضيفي للسلة')+'</button></div>';
 }
 function curPrice(){var el=document.getElementById('pcur');if(!el)return;var r=value('pr'),l=document.getElementById('same').checked?r:value('pl'),u=CL.unitPrice(P,{plano:false,r:r,l:l});el.textContent='سعر الزوج حسب اختيارك: '+CL.money(u)}
 function value(id){var x=document.getElementById(id);return x?x.value:'0.00'}

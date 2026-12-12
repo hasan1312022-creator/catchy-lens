@@ -91,7 +91,7 @@ function home(P,C,S){
  +(C.show.film===false||!(C.film&&C.film.video)?'':'<section class="section film-sec"><div class="film"><video class="film-v" src="'+e(f.video)+'" poster="'+e(f.cover||'')+'" muted loop playsinline preload="metadata" disablepictureinpicture aria-label="عالم Catchy Lens"></video></div></section>')
  +banner(C.quiz)+banner(C.offers,'alt')
  +(((S&&S.home&&S.home.reviews)||C.reviews||[]).filter(function(r){return r&&r.text}).length?'<section class="section">'+title('آراء زبايننا')+'<div class="reviews">'+((S&&S.home&&S.home.reviews)||C.reviews).filter(function(r){return r&&r.text}).slice(0,6).map(function(r){return '<figure class="rv" style="margin:0"><div class="st" aria-label="'+(+r.stars||5)+' من 5">'+'★★★★★'.slice(0,Math.max(1,Math.min(5,+r.stars||5)))+'</div><p>'+e(r.text)+'</p><small>'+e(r.name||'')+(r.city?' · '+e(r.city):'')+'</small></figure>'}).join('')+'</div></section>':'')+(neu.length?'<section class="section">'+title('وصل حديثًا','catalog')+grid(neu)+'</section>':'')
- +banner(C.arrivals)
+ 
  +(C.show.moments===false||!(C.moments&&C.moments.some(function(m){return m.url}))?'':'<section class="section">'+title('Catchy Moments')+(C.moments&&C.moments.length?'<div class="moments">'+C.moments.map(function(m,i){return '<a href="'+e(m.url||'#')+'" aria-label="لحظة من كاتشي '+(i+1)+'">'+img(m.image,'لحظة من كاتشي '+(i+1),' loading="lazy" decoding="async"')+'</a>'}).join('')+'</div>':'')+'</section>')
  +'</div>';
 }
@@ -147,3 +147,6 @@ function liveBind(){
  window.__LV={draw:draw,LV:LV};
 }
 })();
+
+/* if the colors quiz image was not uploaded yet, fall back to the old one instead of a broken icon */
+document.addEventListener('error',function(ev){var t=ev.target;if(t&&t.tagName==='IMG'&&/lens-quiz-colors\.webp/.test(t.currentSrc||t.src)){t.removeAttribute('srcset');var sr=t.parentNode&&t.parentNode.querySelectorAll?t.parentNode.querySelectorAll('source'):[];[].forEach.call(sr,function(x){x.remove()});t.src=(t.src||'').replace('lens-quiz-colors.webp','lens-quiz.webp')}},true);
