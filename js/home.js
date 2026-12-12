@@ -148,5 +148,5 @@ function liveBind(){
 }
 })();
 
-/* if the colors quiz image was not uploaded yet, fall back to the old one instead of a broken icon */
-document.addEventListener('error',function(ev){var t=ev.target;if(t&&t.tagName==='IMG'&&/lens-quiz-colors\.webp/.test(t.currentSrc||t.src)){t.removeAttribute('srcset');var sr=t.parentNode&&t.parentNode.querySelectorAll?t.parentNode.querySelectorAll('source'):[];[].forEach.call(sr,function(x){x.remove()});t.src=(t.src||'').replace('lens-quiz-colors.webp','lens-quiz.webp')}},true);
+/* colors quiz image: try .webp, then .jpg, then the old image (never a broken icon) */
+document.addEventListener('error',function(ev){var t=ev.target;if(!t||t.tagName!=='IMG')return;var u=t.currentSrc||t.src||'';if(!/lens-quiz(-colors)?\.(webp|jpg)/.test(u))return;var n=null;if(/lens-quiz-colors\.webp/.test(u))n=u.replace('lens-quiz-colors.webp','lens-quiz-colors.jpg');else if(/lens-quiz-colors\.jpg/.test(u))n=u.replace('lens-quiz-colors.jpg','lens-quiz.webp');if(!n)return;t.removeAttribute('srcset');[].forEach.call(t.parentNode&&t.parentNode.querySelectorAll?t.parentNode.querySelectorAll('source'):[],function(x){x.remove()});t.src=n},true);
