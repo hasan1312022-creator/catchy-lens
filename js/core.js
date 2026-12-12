@@ -13,6 +13,11 @@ CL.dims={"img/hero-desktop.webp": [2400, 1000], "img/hero-mobile.webp": [1080, 1
 CL.store={get:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 CL.powerList=function(p,S){return p.powers!==undefined?p.powers:((S&&S.powers)||[])};
 CL.planoOk=function(p){return p.planoOk!==false};
+/* رسالة للزبونة لو قوتها مش في القايمة (القايمة بتعرض المتاح في المخزون بس) */
+CL.powerHelp=function(p,S){
+ var pw=CL.powerList(p,S)||[],wa=S&&S.whatsapp?'https://wa.me/'+String(S.whatsapp).replace(/[^0-9]/g,'')+'?text='+encodeURIComponent('أهلاً، عايزة '+(p.brand||'')+' '+(p.name||'')+' بقوة غير موجودة في القايمة. ممكن تساعديني؟'):'';
+ var av=pw.length&&pw.length<=8?'<span class="pwav">المتاح حاليًا في اللون ده: <bdi dir="ltr">'+pw.map(CL.esc).join(' ، ')+'</bdi></span>':'';
+ return '<p class="note pwhelp">'+av+'<span>قوتك مش موجودة في القايمة؟ '+(wa?'<a href="'+wa+'" target="_blank" rel="noopener">كلمينا على واتساب</a> ونشوف لك حل.':'كلمينا ونشوف لك حل.')+'</span></p>'};
 CL.typeLabel=function(p){var t=p.brandType||p.powerType;return t==='both'?'بلانو وباور':(t?'بلانو':'')};
 CL.wish={list:function(){return CL.store.get('cl-wish',[])},has:function(id){return this.list().indexOf(id)>-1},toggle:function(id){var l=this.list(),i=l.indexOf(id);if(i>-1)l.splice(i,1);else l.push(id);CL.store.set('cl-wish',l);return i<0}};
 CL.cart={
@@ -59,5 +64,11 @@ CL.evalOffers=function(L,offers,P){
  }
  res.hint=near;return res;
 };
-CL.toast=function(m){var t=document.getElementById('toast');if(!t)return;t.textContent=m;t.className='show';clearTimeout(CL._t);CL._t=setTimeout(function(){t.className=''},2400)};
+CL.toast=function(m,o){var t=document.getElementById('toast');if(!t)return;
+ t.textContent='';if(o&&o.cart){var ic=document.createElement('span');ic.className='tk';ic.textContent='✓';t.appendChild(ic)}
+ t.appendChild(document.createTextNode(m));
+ if(o&&o.cart){var a=document.createElement('a');a.href=(CL.url&&CL.url.cart)||'cart.html';a.className='tl';a.textContent='شوفي السلة';t.appendChild(a)}
+ t.className='show'+(o&&o.cart?' cartmsg':'')+(document.querySelector('.mobilebuy')?' up':'');t.style.pointerEvents=(o&&o.cart)?'auto':'';
+ var b=document.querySelector('a[href$="cart.html"] .count,.count');if(b&&o&&o.cart){b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')}
+ clearTimeout(CL._t);CL._t=setTimeout(function(){t.className='';t.style.pointerEvents=''},(o&&o.cart)?3600:2400)};
 })();

@@ -28,7 +28,15 @@ CL.wheel={
   var done=ls('cl-wheel'),skip=ls('cl-wheel-skip');
   if(done&&done.done)return;
   if(skip&&Date.now()-skip<864e5)return;
-  setTimeout(function(){if(document.querySelector('[data-wheel]'))return;CL.wheel.open(W,P)},Math.max(2,+W.delay||6)*1000);
+  /* بتظهر بعد ما الزبونة تنزل في الصفحة (مش أول ما تدخل) */
+  var t0=Date.now(),min=Math.max(2,+W.delay||6)*1000,fired=false;
+  function onScroll(){
+   if(fired)return;var y=window.pageYOffset||document.documentElement.scrollTop||0;
+   if(y<Math.max(500,window.innerHeight*.7))return;
+   if(Date.now()-t0<min)return;
+   if(document.documentElement.classList.contains('lock')||document.querySelector('[data-sheet],[data-wheel],.as.open'))return;
+   fired=true;window.removeEventListener('scroll',onScroll);CL.wheel.open(W,P)}
+  window.addEventListener('scroll',onScroll,{passive:true});
  },
  open:function(W,P){
   var last=document.activeElement,d=document.createElement('div');d.className='sheet';d.setAttribute('data-wheel','');
@@ -38,7 +46,7 @@ CL.wheel={
   document.body.appendChild(d);document.documentElement.classList.add('lock');
   var cv=d.querySelector('.wcv');draw(cv,P);
   var inp=d.querySelector('input'),er=d.querySelector('.err'),btn=d.querySelector('[data-spin]'),busy=false;
-  var c=ls('cl-contact');if(c&&c.phone)inp.value=c.phone;inp.focus();
+  var c=ls('cl-contact');if(c&&c.phone)inp.value=c.phone;try{if(window.matchMedia&&matchMedia('(pointer:fine)').matches)inp.focus()}catch(x){}
   function close(skip){d.remove();document.documentElement.classList.remove('lock');document.removeEventListener('keydown',k);if(skip!==false)ls('cl-wheel-skip',Date.now());if(last&&last.focus)try{last.focus()}catch(x){}}
   function k(ev){if(ev.key==='Escape')close()}
   document.addEventListener('keydown',k);

@@ -57,7 +57,7 @@ function buy(){
   +'<div class="pricebox"><span class="price">'+CL.money(P.price)+'</span>'+(P.oldPrice?'<del class="old">'+CL.money(P.oldPrice)+'</del>':'')+(disc?'<span class="tag discount">-'+disc+'%</span>':'')+'</div>'+(lens&&P.powerType==='both'&&P.powerPrice!=null&&P.powerPrice!==P.price?'<p class="note">سعر العدسة بقوة نظر: <b>'+CL.money(P.powerPrice)+'</b> (لو عين بدون قوة وعين بقوة السعر متوسط السعرين).</p>':'')
   +'<div class="chips-row"><span class="stock '+(P.state==='in'?'':e(P.state))+'">'+(CL.state[P.state]||'')+'</span>'+'</div>'+stateNote();
  if(lens&&P.powerType==='both'){
-  h+='<div class="powerbox"><a class="textlink" href="#" data-help>إزاي أعرف قوة نظري؟</a><p class="note">تأكدي من الروشتة قبل اختيار القوة.</p><div class="two"><label>العين اليمنى<select id="pr">'+powerOpts()+'</select></label><label>العين اليسرى<select id="pl">'+powerOpts()+'</select></label></div><label class="same"><input type="checkbox" id="same"> <span>نفس القوة للعين التانية</span></label></div>';
+  h+='<div class="powerbox"><a class="textlink" href="#" data-help>إزاي أعرف قوة نظري؟</a><p class="note">تأكدي من الروشتة قبل اختيار القوة.</p><div class="two"><label>العين اليمنى<select id="pr">'+powerOpts()+'</select></label><label>العين اليسرى<select id="pl">'+powerOpts()+'</select></label></div><label class="same"><input type="checkbox" id="same"> <span>نفس القوة للعين التانية</span></label>'+CL.powerHelp(P,S)+'</div>';
  }else if(lens){h+='<p class="note">'+(P.brandType==='both'?'اللون ده متاح بلانو (بدون قوة نظر) فقط حاليًا.':'العدسة دي بلانو فقط (بدون قوة نظر).')+'</p>'}
  h+='<div class="qty"><span>الكمية</span><div dir="ltr"><button type="button" data-q="-1" aria-label="أقل">−</button><output id="qty">1</output><button type="button" data-q="1" aria-label="أكتر">+</button></div></div>'
   +(lens&&P.powerType==='both'?'<p class="note" id="pcur"></p>':'')+'<p class="err" id="perr" role="alert" hidden></p>'
@@ -98,7 +98,7 @@ function add(){
   var r=value('pr'),l=document.getElementById('same').checked?r:value('pl');
   it.plano=(r==='0.00'&&l==='0.00');if(!it.plano){it.r=r;it.l=l}
  }else it.plano=true;
- er.hidden=true;CL.cart.add(it);CL.toast('اتضافت للسلة');
+ er.hidden=true;CL.cart.add(it);CL.toast('اتضافت للسلة',{cart:true});
 }
 function helpModal(){
  var last=document.activeElement,d=document.createElement('div');d.className='sheet';d.setAttribute('data-helpsheet','');

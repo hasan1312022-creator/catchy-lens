@@ -73,7 +73,7 @@ CL.ui={
   var fl=[soc.filter(function(x){return x[1]==='instagram'})[0],soc.filter(function(x){return x[1]==='facebook'})[0]].filter(Boolean).map(function(x){return '<a class="fl" href="'+e(x[2])+'" target="_blank" rel="noopener" aria-label="'+x[0]+'">'+SOC[x[1]]+'</a>'}).join('');
   var floaters=(fl||wl)?'<div class="floaters">'+fl+(wl?'<a class="wa" href="'+wl+'" target="_blank" rel="noopener" aria-label="واتساب">'+I('chat')+'</a>':'')+'</div>':'';
   function col(h,l){return '<div><h3>'+h+'</h3>'+l.map(function(x){return '<a href="'+U[x[1]]+'">'+x[0]+'</a>'}).join('')+'</div>'}
-  return '<footer class="footer"><div class="wrap"><div class="footgrid"><div>'+img('logo.svg','Catchy Lens')+'<p><bdi dir="ltr">Your Eyes. Your Magic.</bdi></p><small>عدسات وألوان... بطريقتك.</small></div>'+col('اكتشفي',[['كل المنتجات','catalog'],['الماركات','brands'],['اعثري على عدستك','quiz'],['المفضلة','wishlist'],['من نحن','about'],['العروض','offers'],['جرّبي اللون','tryon']])+col('نساعدك',[['تتبعي طلبك','tracking'],['الأسئلة الشائعة','faq'],['الشحن','shipping'],['الاستبدال والاسترجاع','returns'],['الخصوصية','privacy'],['الشروط','terms'],['تواصلي معانا','contact']])+'</div>'+social+'<div class="copyright">© Catchy Lens</div></div></footer>'+floaters+'<button type="button" class="as-launch" data-asst aria-label="المساعد">'+I('chat')+'<span>اسألي مساعدنا</span></button>';
+  return '<footer class="footer"><div class="wrap"><div class="footgrid"><div>'+img('logo.svg','Catchy Lens')+'<p><bdi dir="ltr">Your Eyes. Your Magic.</bdi></p><small>عدسات وألوان... بطريقتك.</small></div>'+col('اكتشفي',[['كل المنتجات','catalog'],['الماركات','brands'],['اعثري على عدستك','quiz'],['المفضلة','wishlist'],['من نحن','about'],['العروض','offers'],['جرّبي اللون','tryon']])+col('نساعدك',[['تتبعي طلبك','tracking'],['الأسئلة الشائعة','faq'],['الشحن','shipping'],['الاستبدال والاسترجاع','returns'],['الخصوصية','privacy'],['الشروط','terms'],['تواصلي معانا','contact']])+'</div>'+social+'<div class="copyright">© Catchy Lens</div></div></footer>'+floaters+'<button type="button" class="as-launch" data-asst aria-label="المساعد"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>اسألي مساعدنا</span></button>';
  },
  card:function(p){
   var d=CL.dims[p.image]||[],disc=p.oldPrice&&p.price&&p.oldPrice>p.price?Math.round((1-p.price/p.oldPrice)*100):0,href=U.product(p);
@@ -90,14 +90,13 @@ CL.ui={
    var imgs=(p.images&&p.images.length?p.images:[p.image]).slice(0,6),sib=p.pid!=null?PRODUCTS.filter(function(x){return x.pid===p.pid}):[],tl=p.category==='lenses'?CL.typeLabel(p):'';
    GAL={n:imgs.length,i:0,imgs:imgs};
    top='<div class="qv-gal"><div class="qv-main"><img id="qv-img" src="'+A(imgs[0])+'" alt="'+e(p.name)+'">'+(disc?'<span class="tag discount"><bdi dir="ltr">-'+disc+'%</bdi></span>':'')+(imgs.length>1?'<button type="button" class="qv-ar l" data-qa="1" aria-label="الصورة التالية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="qv-ar r" data-qa="-1" aria-label="الصورة السابقة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><span class="qv-cnt" data-cnt>1 / '+imgs.length+'</span>':'')+'</div></div>'
-    +'<span class="brand">'+e(p.brand)+'</span>'+(tl?'<small class="ttag">'+tl+'</small>':'')+'<h3 id="sh-t">'+e(p.fullName||p.name)+'</h3>'
+    +'<span class="brand">'+e(p.brand)+(p.fullName&&p.fullName!==p.brand&&p.fullName!==p.name?' · '+e(p.fullName):'')+'</span>'+(tl?'<small class="ttag">'+tl+'</small>':'')+'<h3 id="sh-t">'+e(p.name)+'</h3>'
     +'<div class="pricebox"><span class="price">'+CL.money(p.price)+'</span>'+(p.oldPrice?'<del class="old">'+CL.money(p.oldPrice)+'</del>':'')+'<span class="stock '+(p.state==='in'?'':e(p.state))+'">'+(CL.state[p.state]||'')+'</span></div>'
-    +(sib.length>1?'<p class="qv-lbl">اللون: <b>'+e(p.name)+'</b></p>':'')
     +(p.description?'<p class="note">'+e(String(p.description).slice(0,150))+(String(p.description).length>150?'…':'')+'</p>':'');
   }else top='<span class="brand">'+e(p.brand)+'</span><h3 id="sh-t">'+e(p.name)+'</h3>';
   var h='<div class="sheet" data-sheet><div class="sheet-box'+(full?' qv':'')+'" role="dialog" aria-modal="true" aria-labelledby="sh-t"><button type="button" class="x" data-close aria-label="إغلاق">×</button>'+top;
   if(!full||both)h+='<div class="seg" role="radiogroup" aria-label="نوع العدسة"><label><input type="radio" name="pt" value="plano"'+(po?' checked':' disabled')+'> <span>بدون قوة (Plano)</span></label><label><input type="radio" name="pt" value="power"'+(po?'':' checked')+'> <span>بقوة نظر</span></label></div>'
-   +'<div class="powers"'+(po?' hidden':'')+'><div class="two"><label>العين اليمنى<select name="r">'+o+'</select></label><label>العين اليسرى<select name="l">'+o+'</select></label></div><label class="same"><input type="checkbox" name="same"> <span>نفس القوة للعين التانية</span></label><p class="note">تأكدي من الروشتة قبل اختيار القوة.</p></div>'
+   +'<div class="powers"'+(po?' hidden':'')+'><div class="two"><label>العين اليمنى<select name="r">'+o+'</select></label><label>العين اليسرى<select name="l">'+o+'</select></label></div><label class="same"><input type="checkbox" name="same"> <span>نفس القوة للعين التانية</span></label><p class="note">تأكدي من الروشتة قبل اختيار القوة.</p>'+CL.powerHelp(p,S)+'</div>'
    +'<p class="note sheetprice" data-sp></p>';
   if(!(full&&out))h+='<div class="qty"><span>الكمية</span><div dir="ltr"><button type="button" data-q="-1" aria-label="أقل">−</button><output>1</output><button type="button" data-q="1" aria-label="أكتر">+</button></div></div>';
   h+=(p.state==='pre'?'<p class="note">'+(S.leadDays?'تُجهّز خلال '+e(S.leadDays)+' أيام':'تُجهّز بالطلب')+'</p>':'')
@@ -126,7 +125,7 @@ CL.ui={
    var sb=t.closest('[data-sub]');if(sb&&dr){dr.querySelector('nav').classList.toggle('sub',sb.dataset.sub==='1');return}
    if(dr&&!dr.hidden&&t===dr){dr.hidden=true;return}
    var w=t.closest('[data-wish]');if(w){var on=CL.wish.toggle(+w.dataset.wish);w.classList.remove('pop');void w.offsetWidth;w.classList.add('pop');w.classList.toggle('selected',on);w.setAttribute('aria-pressed',on);CL.toast(on?'اتضافت للمفضلة':'اتشالت من المفضلة');return}
-   var a=t.closest('[data-add]');if(a){var p=byId(a.dataset.add);if(!p)return;if(p.powerType==='both'){self.sheet(p)}else{CL.cart.add({id:p.id,slug:p.slug,plano:true,q:1});CL.toast('اتضافت للسلة')}return}
+   var a=t.closest('[data-add]');if(a){var p=byId(a.dataset.add);if(!p)return;if(p.powerType==='both'){self.sheet(p)}else{CL.cart.add({id:p.id,slug:p.slug,plano:true,q:1});CL.toast('اتضافت للسلة',{cart:true})}return}
    var as=t.closest('[data-asst]');if(as){var go=function(){CL.assistant.open()};if(CL.assistant)go();else{var sc=document.createElement('script');sc.src=CL.config.base+'js/assistant.js?v=26';sc.onload=go;document.head.appendChild(sc)}return}
    var qv=t.closest('[data-qv]');if(qv){if(ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.button)return;var qp=byId(qv.dataset.qv);if(qp){ev.preventDefault();self.sheet(qp,true)}return}
    var sh=t.closest('[data-sheet]');if(!sh)return;
@@ -139,7 +138,7 @@ CL.ui={
     if(pt==='power'){if(same)l=r;if(!r||!l){er.textContent='اختاري قوة العين اليمنى والعين اليسرى.';er.hidden=false;return}if(!CL.planoOk(p)&&(r==='0.00'||l==='0.00')){er.textContent='البلانو مش متاح حاليًا في اللون ده، اختاري قوة للعينين.';er.hidden=false;return}CL.cart.add(r==='0.00'&&l==='0.00'?{id:p.id,slug:p.slug,plano:true,q:qty}:{id:p.id,slug:p.slug,plano:false,r:r,l:l,q:qty})}
     else CL.cart.add({id:p.id,slug:p.slug,plano:true,q:qty});
     if(go){location.href=U.cart;return}
-    self.closeSheet();CL.toast('اتضافت للسلة');
+    self.closeSheet();CL.toast('اتضافت للسلة',{cart:true});
    }
   });
   var tx0=null;

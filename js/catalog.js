@@ -58,9 +58,18 @@ function group(title,key,opts){
  if(!opts.length)return '';
  return '<fieldset class="fgroup"><legend>'+title+'</legend>'+opts.map(function(o){var id='f-'+key+'-'+o[0];return '<label class="fopt" for="'+e(id)+'"><input type="checkbox" id="'+e(id)+'" data-f="'+key+'" value="'+e(o[0])+'"'+(has(key,o[0])?' checked':'')+'><span>'+e(o[1])+'</span></label>'}).join('')+'</fieldset>';
 }
+function brandOpts(){
+ var cat=st.category;
+ /* الماركات الحقيقية بس: من العدسات. الأقسام (محاليل/حافظات...) مش ماركات */
+ if(cat==='care'||cat==='accessories')return [];
+ var cnt={},key={};
+ P.forEach(function(p){if(p.category!=='lenses'||!p.brand)return;var k=nz(p.brand);if(!key[k])key[k]=p.brand;cnt[k]=(cnt[k]||0)+1});
+ return Object.keys(cnt).map(function(k){return {k:k,b:key[k],n:cnt[k]}})
+  .sort(function(a,b){return b.n-a.n||a.b.localeCompare(b.b)}).map(function(x){return [x.b,x.b+' ('+x.n+')']});
+}
 function filters(){
  var priced=P.some(function(p){return p.price!=null}),lens=!st.category||st.category==='lenses';
- var brands=uniq(function(p){return p.brand}).map(function(b){return [b,b]});
+ var brands=brandOpts();
  var colors=uniq(function(p){return p.color}).map(function(c){return [c,(S.colorLabels||{})[c]||c]});
  var durs=Object.keys(DUR).filter(function(k){return inCat().some(function(p){return p.duration===k})}).map(function(k){return [k,DUR[k]]});
  return '<aside class="filters" id="filters" aria-label="الفلاتر"><div class="f-head"><h2>فلتر المنتجات</h2><button type="button" class="textlink" data-clear>مسح الكل</button><button type="button" class="x" data-fclose aria-label="إغلاق الفلتر">×</button></div>'
