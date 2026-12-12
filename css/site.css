@@ -416,3 +416,6 @@ body.tinted .stickybar{border-top:3px solid var(--tint-d)}
 @keyframes spSafe{to{opacity:0;visibility:hidden}}
 @media(max-width:800px){#cl-splash .sp-tag{font-size:11px}}
 @media(prefers-reduced-motion:reduce){#cl-splash .sp-logo,#cl-splash .sp-line,#cl-splash .sp-tag{animation:none;opacity:1;clip-path:none;transform:none}#cl-splash{transition-duration:.15s}}
+
+.cp-ok{background:#e9f3ea;color:#2f6a44}.cp-bad{background:#fbeaee;color:#963a54}
+#cpst:empty{display:none}
