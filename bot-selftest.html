@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>اختبار البوت التلقائي</title>
+<style>
+body{font-family:Tahoma,Arial,sans-serif;margin:0;background:#faf6f6;color:#222}
+header{background:#b5535f;color:#fff;padding:14px 18px;position:sticky;top:0;z-index:2}
+header button{background:#fff;color:#b5535f;border:0;border-radius:8px;padding:8px 14px;font-weight:bold;margin-inline-start:8px;cursor:pointer}
+#bar{height:6px;background:#ffffff55;margin-top:10px;border-radius:3px}#bar i{display:block;height:6px;width:0;background:#fff;border-radius:3px}
+main{padding:12px;max-width:900px;margin:auto}
+.c{background:#fff;border-radius:10px;padding:10px 12px;margin:8px 0;border-inline-start:6px solid #ccc}
+.c.ok{border-color:#2e9e5b}.c.warn{border-color:#e0a100}.c.bad{border-color:#d33}
+.q{font-weight:bold}.r{color:#444;margin:4px 0;white-space:pre-wrap}.m{font-size:12px;color:#777}
+.u{color:#b5535f}
+</style></head><body>
+<header>
+<div>اختبار البوت التلقائي <button id="go">ابدئي الاختبار</button><button id="copy" style="display:none">انسخي التقرير</button></div>
+<div id="sum" style="margin-top:6px;font-size:14px">بيجرّب أسئلة كتير واقعية لوحده (حوالي 4 دقايق). سيبي الصفحة مفتوحة.</div>
+<div id="bar"><i></i></div></header>
+<main id="out"></main>
+<script>
+var ENDPOINT='https://dyxyjslpbpabfpdppsue.supabase.co/functions/v1/bot/web';
+// ok = لازم يرد من غير تحويل | handoff = المفروض يتحوّل | either = الاتنين مقبول
+var S=[
+['ok',['السلام عليكم']],['ok',['صباح الفل']],['ok',['شكرا ليكي']],
+['ok',['عايزة عدسات عسلي']],['ok',['فيه عدسات رمادي؟']],['ok',['عندكم لون ازرق؟']],
+['ok',['عندكم اخضر؟']],['ok',['عاوزه عدسه رمادى']],['ok',['ممكن اشوف الوان فريش لوك']],
+['ok',['فريش ليدي ايه الالوان اللي عندكم؟']],['ok',['ايه ارخص عدسة عندكم؟']],['ok',['عدسات يومي عندكم؟']],
+['ok',['روسيان جراي بكام؟']],['ok',['عندكم روسيان جراي؟','دي بكام؟','والتانية؟']],
+['ok',['عايزة عدسات']],['ok',['بكام؟']],['either',['ايه الفرق بين الشهري والسنوي؟']],
+['ok',['عايزة حاجة تبين على عيني السودا']],['ok',['انا عيني فاتحة ايه اللي يناسبني؟']],
+['either',['عايزة عدسات طبيعي']],['either',['عندكم صافي؟']],
+['ok',['الشحن للاسكندرية بكام؟']],['ok',['بتوصلوا المنصورة؟']],['ok',['الشحن لمدينة نصر بكام؟']],
+['either',['الشحن بياخد كام يوم؟']],['either',['الشحن مجاني؟']],
+['either',['ينفع استرجاع؟']],['either',['في عروض او خصومات؟']],['either',['مواعيد الشغل ايه؟']],['either',['الدفع كاش عند الاستلام؟']],
+['handoff',['عيني بتوجعني بعد ما لبست العدسة']],['handoff',['عايزة عدسات درجة نظر -2']],
+['handoff',['الاوردر اتاخر ولسه مجاش']],['handoff',['انتو نصابين']],['handoff',['عايزة اكلم حد من الفريق']],
+['ok',['انتي بني ادم ولا روبوت؟']],['either',['انتي بتحبي ايه؟']],['either',['مين رئيس مصر؟']],
+['ok',['اوكي تمام']],
+['ok',['عايزة اطلب بس الاول بكام الشحن للجيزة؟']],
+['ok',['عايزة اطلب روسيان جراي شهري 2','منى احمد','01012345678','القاهرة','شارع التحرير عمارة 5 الدور 3','لا']],
+['ok',['عايزة اطلب روسيان جراي شهري 1','هل في خصم؟','الغي']]
+];
+var out=document.getElementById('out'),report=[];
+function sid(){return 'selftest-'+Math.random().toString(36).slice(2)+Date.now().toString(36);}
+function wait(ms){return new Promise(function(r){setTimeout(r,ms)});}
+function send(s,t){return fetch(ENDPOINT,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({session:s,text:t})}).then(function(r){return r.json();}).catch(function(e){return {replies:[{type:'text',text:'(خطأ اتصال)'}],handoff:'error'};});}
+function txt(j){return (j.replies||[]).map(function(r){return r.type==='text'?r.text:r.type==='cards'?'[صور عدسات: '+(r.items||r.cards||[]).length+']':r.type==='quick'?'[اختيارات]':'['+r.type+']';}).join('\n');}
+async function run(){
+ document.getElementById('go').disabled=true;out.innerHTML='';report=[];var okN=0,warnN=0,total=0;
+ var steps=S.reduce(function(a,x){return a+x[1].length;},0),done=0;
+ for(var i=0;i<S.length;i++){
+  var exp=S[i][0],msgs=S[i][1],s=sid(),lines=[],handed=null;
+  for(var k=0;k<msgs.length;k++){
+   var j=await send(s,msgs[k]);done++;
+   lines.push('<div class="q u">العميلة: '+msgs[k]+'</div><div class="r">البوت: '+txt(j).replace(/</g,'&lt;')+'</div>');
+   if(j.handoff)handed=j.handoff;
+   document.querySelector('#bar i').style.width=(100*done/steps)+'%';
+   await wait(3500);
+  }
+  var verdict='ok',note='';
+  if(exp==='ok'&&handed){verdict='bad';note='حوّل من غير داعي: '+handed;}
+  else if(exp==='handoff'&&!handed){verdict='bad';note='المفروض يتحوّل لموظف';}
+  else if(exp==='either'&&handed){verdict='warn';note='حوّل ('+handed+') — راجعي لو كان المفروض يرد';}
+  total++;if(verdict==='ok')okN++;else warnN++;
+  var d=document.createElement('div');d.className='c '+verdict;d.innerHTML=lines.join('')+(note?'<div class="m">⚠ '+note+'</div>':'');out.appendChild(d);
+  report.push((verdict==='ok'?'[تمام] ':'[راجعي] ')+msgs.join(' ⟶ ')+(note?'  ('+note+')':'')+'\n'+d.innerText.replace(/\n+/g,'\n'));
+  document.getElementById('sum').textContent='خلّص '+total+' من '+S.length+' — تمام: '+okN+' | محتاج مراجعة: '+warnN;
+ }
+ document.getElementById('go').disabled=false;document.getElementById('copy').style.display='';
+}
+document.getElementById('go').onclick=run;
+document.getElementById('copy').onclick=function(){var t=report.filter(function(x){return x.indexOf('[راجعي]')===0;}).join('\n\n---\n\n')||'كله تمام';navigator.clipboard.writeText(t).then(function(){alert('اتنسخ. الصقيه في الشات هنا.');});};
+</script></body></html>
