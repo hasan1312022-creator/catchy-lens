@@ -56,7 +56,7 @@
   box.setAttribute('role', 'dialog');
   box.setAttribute('aria-label', TITLE);
   box.innerHTML =
-    '<div id="cb-head"><span></span><button type="button" aria-label="إغلاق">×</button></div><div id="cb-msgs" aria-live="polite"></div>' +
+    '<div id="cb-head"><span></span><div><button type="button" id="cb-new" aria-label="محادثة جديدة" title="محادثة جديدة">↻</button><button type="button" id="cb-x" aria-label="إغلاق">×</button></div></div><div id="cb-msgs" aria-live="polite"></div>' +
     '<form id="cb-form"><input id="cb-in" placeholder="اكتبي رسالتك..." autocomplete="off" maxlength="1000"><button id="cb-send" type="submit">إرسال</button></form>';
   document.body.appendChild(btn);
   document.body.appendChild(box);
@@ -155,16 +155,27 @@
     input.value = '';
     ask(t);
   });
-  box.querySelector('#cb-head button').onclick = function () {
+  function greet() {
+    greeted = true;
+    addText('أهلًا بيكي في كاتش 🌷 أنا مساعد المتجر الآلي. تحبي أساعدك في إيه؟', 'bot');
+    addQuick(['الألوان المتاحة', 'الأسعار', 'مصاريف الشحن', 'عايزة أطلب']);
+  }
+  box.querySelector('#cb-x').onclick = function () {
     box.classList.remove('open');
+  };
+  box.querySelector('#cb-new').onclick = function () {
+    if (send.disabled) return;
+    sessionId = (self.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + '-' + Math.random().toString(16).slice(2) + '0000000000');
+    try {
+      localStorage.setItem('catchy_bot_session', sessionId);
+    } catch (e) {}
+    msgs.innerHTML = '';
+    greet();
+    input.focus();
   };
   btn.onclick = function () {
     box.classList.toggle('open');
-    if (box.classList.contains('open') && !greeted) {
-      greeted = true;
-      addText('أهلًا بيكي في كاتش 🌷 أنا مساعد المتجر الآلي. تحبي أساعدك في إيه؟', 'bot');
-      addQuick(['الألوان المتاحة', 'الأسعار', 'مصاريف الشحن', 'عايزة أطلب']);
-    }
+    if (box.classList.contains('open') && !greeted) greet();
     if (box.classList.contains('open')) input.focus();
   };
 })();
