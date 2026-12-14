@@ -242,6 +242,7 @@ function aiReply(raw){
   R.forEach(function(x){
    if(x.type==='text'){if(/(الفريق|موظف|زميل|مودريتور)/.test(x.text||''))needWa=true;say(e(x.text).replace(/\n/g,'<br>'))}
    else if(x.type==='cards'){msgs.push({b:1,h:'<div class="as-cards">'+botCards(x.items||[])+'</div>'});draw()}
+   else if(x.type==='photos'){var ph=(x.urls||[]).filter(function(u){return /^https:\/\//.test(u)}).map(function(u){return '<img src="'+e(u)+'" alt="" loading="lazy" style="display:block;width:100%;max-width:260px;border-radius:14px;margin:4px 0">'}).join('');if(ph){msgs.push({b:1,h:'<div>'+ph+'</div>'});draw()}}
    else if(x.type==='quick'){quick=x.options||[]}
   });
   if(needWa){var h=handoff();if(h){msgs.push({b:1,h:h});draw()}}
