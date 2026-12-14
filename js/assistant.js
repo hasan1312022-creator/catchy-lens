@@ -185,7 +185,7 @@ function trackSend(){
   say('طلب رقم <b>'+e(ctx.id)+'</b>: <b>'+e(ST[o.status]||o.status)+'</b>.'+(o.waybill?'<br>رقم البوليصة: <bdi dir="ltr">'+e(o.waybill)+'</bdi>':'')+'<br>الإجمالي: '+CL.money(o.total)+'<br><a class="textlink" href="'+U.tracking+'?id='+e(ctx.id)+'">تفاصيل أكتر</a>');
  }).catch(function(){step=null;say('حصلت مشكلة في الاتصال، جرّبي كمان شوية.')});
 }
-function reply(raw){
+function localReply(raw){
  var t=norm(raw),nums=(raw.replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).match(/\d+/g)||[]);
  if(step==='trk'){
   nums.forEach(function(n){if(n.length>=10)ctx.phone=n;else if(n.length<=7&&!ctx.id)ctx.id=n});
@@ -223,6 +223,40 @@ function reply(raw){
   say('قوليلي أكتر: لون عينك إيه، وتحبي لون معين، وعدسات يومية ولا شهرية، وميزانيتك تقريبًا كام؟ وأنا أرشّحلك من المتاح.',{chips:['عيوني بني','عيوني فاتحة','عدسات شهرية','تحت 300 جنيه']});return}
  miss++;
  say(miss>=2?'يظهر إني مش فاهمة قصدك بالظبط. ممكن تكلمي فريقنا مباشرة وهيساعدوكي.'+handoff():'مش متأكدة إني فهمت. جرّبي واحد من دول:',{chips:MENU});
+}
+
+/* ---- smart brain: free-text questions go to the Catchy bot (Supabase function). The rules above stay as the fallback and for order tracking / accessories / medical. ---- */
+var BOTURL=(CL.config&&CL.config.botUrl)||'https://dyxyjslpbpabfpdppsue.supabase.co/functions/v1/bot/web';
+var BSID='';try{BSID=localStorage.getItem('cl-bot-sid')||''}catch(x){}
+if(!/^[a-zA-Z0-9-]{16,64}$/.test(BSID)){BSID=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Date.now()+'-'+Math.random().toString(16).slice(2)+'0000000000');try{localStorage.setItem('cl-bot-sid',BSID)}catch(x){}}
+function botCards(items){return items.map(function(c){var im=(c.image&&/^https:\/\//.test(c.image))?'<img src="'+e(c.image)+'" alt="" loading="lazy">':'';return '<div class="as-card">'+im+'<div><b>'+e(c.title||'')+'</b><span class="as-pr">'+e(c.subtitle||'')+'</span></div></div>'}).join('')}
+function aiReply(raw){
+ var wait={b:1,h:'...'};msgs.push(wait);draw();
+ function drop(){var i=msgs.indexOf(wait);if(i>-1)msgs.splice(i,1)}
+ var ctl=(typeof AbortController!=='undefined')?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},40000);
+ fetch(BOTURL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({session:BSID,text:raw}),signal:ctl?ctl.signal:undefined})
+ .then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})
+ .then(function(j){
+  clearTimeout(tm);var R=j&&j.replies;if(!R||!R.length)throw new Error('empty');drop();
+  var quick=null,needWa=!!(j&&j.handoff);
+  R.forEach(function(x){
+   if(x.type==='text'){if(/(الفريق|موظف|زميل|مودريتور)/.test(x.text||''))needWa=true;say(e(x.text).replace(/\n/g,'<br>'))}
+   else if(x.type==='cards'){msgs.push({b:1,h:'<div class="as-cards">'+botCards(x.items||[])+'</div>'});draw()}
+   else if(x.type==='quick'){quick=x.options||[]}
+  });
+  if(needWa){var h=handoff();if(h){msgs.push({b:1,h:h});draw()}}
+  if(quick&&quick.length){var last=msgs[msgs.length-1];if(last&&last.b){last.chips=quick;draw()}}
+ })
+ .catch(function(){clearTimeout(tm);drop();localReply(raw)})
+}
+function reply(raw){
+ var t=norm(raw);
+ var local=step==='trk'
+  ||has(t,['فين طلبي','تتبع','الشحنه وصلت','وصل ولا لا','اوردري','رقم طلب','طلبي'])
+  ||has(t,['وجع','بتوجع','بتوجعني','احمرار','حمرا','دموع','=الم','حساسيه','التهاب','حرقان','رؤيه','ضبابي','تشخيص','عندي مشكله في عيني'])
+  ||has(t,['محاليل','اكسسوار','اكسسوارات','علبه','ملقاط','ماجيك','حامل عدسات']);
+ if(local){localReply(raw);return}
+ aiReply(raw)
 }
 function draw(){
  if(!box)return;var m=box.querySelector('.as-msgs');
