@@ -8,7 +8,7 @@ var DURL={daily:'يومية',monthly:'شهرية',quarterly:'٣ شهور',semian
 var COLW={honey:['عسلي','هاني','عسل','honey'],green:['اخضر','جرين','زيتوني','green'],blue:['ازرق','بلو','blue'],gray:['رمادي','جراي','grey','gray','فضي'],brown:['بني','براون','brown','قهوه'],hazel:['هازل','hazel'],black:['اسود','بلاك','black'],violet:['بنفسجي','فيوليت','violet'],pink:['وردي','بينك','pink'],latte:['لاتيه','latte']};
 var ST={new:'تم استلام طلبك',preparing:'جاري تجهيز طلبك',shipped:'اتسلّم لشركة الشحن',indelivery:'في الطريق إليكِ',delivered:'تم التسليم',refused:'تم رفض الاستلام',unavailable:'أحد المنتجات مش متاح حاليًا، هنتواصل معاكِ',partial:'تم تسليم جزء من الطلب',cancelled:'تم إلغاء الطلب'};
 function norm(s){return String(s||'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^ء-يa-z0-9\s]/g,' ').replace(/\s+/g,' ').trim()}
-function has(t,words){var pt=' '+t+' ';for(var i=0;i<words.length;i++){var ww=words[i].charAt(0)==='='?words[i].slice(1):words[i],w=norm(ww);if(w.length<=2||words[i].charAt(0)==='='?pt.indexOf(' '+w+' ')>-1:t.indexOf(w)>-1)return true}return false}
+function has(t,words){var pt=' '+t+' ';for(var i=0;i<words.length;i++){var ww=words[i].charAt(0)==='='?words[i].slice(1):words[i],w=norm(ww);if(w.length<=2||words[i].charAt(0)==='='?pt.indexOf(' '+w+' ')>-1:pt.indexOf(' '+w)>-1)return true}return false}
 function wa(txt){var n=S.whatsapp;return n?'https://wa.me/'+e(n)+(txt?'?text='+encodeURIComponent(txt):''):''}
 function lab(f){return (S.colorLabels||{})[f]||f}
 function inStock(p){return p.category==='lenses'&&p.state!=='out'}
@@ -187,6 +187,7 @@ function trackSend(){
 }
 function localReply(raw){
  var t=norm(raw),nums=(raw.replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).match(/\d+/g)||[]);
+ if(step==='trk'&&!nums.length&&!/(طلب|اوردر|أوردر|رقم)/.test(t)){step=null;ctx={}}
  if(step==='trk'){
   nums.forEach(function(n){if(n.length>=10)ctx.phone=n;else if(n.length<=7&&!ctx.id)ctx.id=n});
   if(!ctx.id){say('اكتبي رقم الطلب (الأرقام بس).');return}
@@ -231,11 +232,12 @@ var BSID='';try{BSID=localStorage.getItem('cl-bot-sid')||''}catch(x){}
 if(!/^[a-zA-Z0-9-]{16,64}$/.test(BSID)){BSID=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Date.now()+'-'+Math.random().toString(16).slice(2)+'0000000000');try{localStorage.setItem('cl-bot-sid',BSID)}catch(x){}}
 function botCards(items){return items.map(function(c){var im=(c.image&&/^https:\/\//.test(c.image))?'<img src="'+e(c.image)+'" alt="" loading="lazy">':'';return '<div class="as-card">'+im+'<div><b>'+e(c.title||'')+'</b><span class="as-pr">'+e(c.subtitle||'')+'</span></div></div>'}).join('')}
 function aiReply(raw){
+ try{var nowT=Date.now(),lastT=+(localStorage.getItem('cl-bot-ts')||0);if(lastT&&nowT-lastT>1800000){BSID=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():(nowT+'-'+Math.random().toString(16).slice(2)+'0000000000');localStorage.setItem('cl-bot-sid',BSID)}localStorage.setItem('cl-bot-ts',String(nowT))}catch(x){}
  var wait={b:1,h:'...'};msgs.push(wait);draw();
  function drop(){var i=msgs.indexOf(wait);if(i>-1)msgs.splice(i,1)}
  var ctl=(typeof AbortController!=='undefined')?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},40000);
  fetch(BOTURL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({session:BSID,text:raw}),signal:ctl?ctl.signal:undefined})
- .then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})
+ .then(function(r){if(r.status===429){var er=new Error('rate');er.rate=1;throw er}if(!r.ok)throw new Error('http '+r.status);return r.json()})
  .then(function(j){
   clearTimeout(tm);var R=j&&j.replies;if(!R||!R.length)throw new Error('empty');drop();
   var quick=null,needWa=!!(j&&j.handoff);
@@ -248,7 +250,7 @@ function aiReply(raw){
   if(needWa){var h=handoff();if(h){msgs.push({b:1,h:h});draw()}}
   if(quick&&quick.length){var last=msgs[msgs.length-1];if(last&&last.b){last.chips=quick;draw()}}
  })
- .catch(function(){clearTimeout(tm);drop();localReply(raw)})
+ .catch(function(er){clearTimeout(tm);drop();if(er&&er.rate){say('ثواني وابعتي رسالتك تاني يافندم ❤️');return}localReply(raw)})
 }
 function reply(raw){
  var t=norm(raw);
